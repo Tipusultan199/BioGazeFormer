@@ -1,0 +1,112 @@
+{
+  "stage": "Phase 5",
+  "description": "Global fixed-length windows from final Phase-4 caches, written once.",
+  "input_manifest": "Phase3_Output/_dataset_v1/manifest_v2.csv",
+  "input_splits": "Phase3_Output/_dataset_v1/foldwise_splits_v2.csv",
+  "input_phase4_summary": "Phase4_Output/_dataset_v1/phase4_preproc_summary.csv",
+  "window_size_s": 2.0,
+  "stride_s_effective": 0.248,
+  "window_len_samples": 500,
+  "stride_len_samples": 62,
+  "target_fs": 250.0,
+  "feature_arrays": {
+    "X_EEG": [
+      "EEG_Ch1",
+      "EEG_Ch2",
+      "EEG_Ch3",
+      "EEG_Ch4",
+      "EEG_Ch5",
+      "EEG_Ch6",
+      "EEG_Ch7",
+      "EEG_Ch8"
+    ],
+    "X_EMG": [
+      "EMG_Ch1",
+      "EMG_Ch2",
+      "EMG_Ch3",
+      "EMG_Ch4"
+    ],
+    "X_ET": [
+      "ET_PupilLeft",
+      "ET_PupilRight",
+      "ET_GazeLeftx",
+      "ET_GazeLefty",
+      "ET_GazeRightx",
+      "ET_GazeRighty",
+      "ET_GyroX",
+      "ET_GyroY",
+      "ET_GyroZ",
+      "ET_AccX",
+      "ET_AccY",
+      "ET_AccZ",
+      "ET_HeadRotationPitch",
+      "ET_HeadRotationYaw",
+      "ET_HeadRotationRoll",
+      "ET_Gaze3dEyeballXLeft",
+      "ET_Gaze3dEyeballYLeft",
+      "ET_Gaze3dEyeballZLeft",
+      "ET_Gaze3dEyeballXRight",
+      "ET_Gaze3dEyeballYRight",
+      "ET_Gaze3dEyeballZRight",
+      "ET_Gaze3dOpticalAxisXLeft",
+      "ET_Gaze3dOpticalAxisYLeft",
+      "ET_Gaze3dOpticalAxisZLeft",
+      "ET_Gaze3dOpticalAxisXRight",
+      "ET_Gaze3dOpticalAxisYRight",
+      "ET_Gaze3dOpticalAxisZRight",
+      "ET_DistanceLeft",
+      "ET_DistanceRight",
+      "ET_CameraLeftX",
+      "ET_CameraLeftY",
+      "ET_CameraRightX",
+      "ET_CameraRightY"
+    ]
+  },
+  "mask_arrays": [
+    "M_EEG",
+    "M_EMG",
+    "M_ET",
+    "ET_valid"
+  ],
+  "label_arrays": [
+    "y_action",
+    "y_task",
+    "sample_weight"
+  ],
+  "metadata_arrays": [
+    "window_id",
+    "trial_key",
+    "subject_id",
+    "trial_task",
+    "trial",
+    "start_idx",
+    "end_idx"
+  ],
+  "forbidden_as_input_features": [
+    "subject_id",
+    "trial_task",
+    "trial",
+    "trial_key",
+    "file_path",
+    "start_idx",
+    "end_idx",
+    "y_action",
+    "y_task",
+    "sample_weight",
+    "label_action",
+    "task_target",
+    "w_label",
+    "w_trial"
+  ],
+  "coverage_thresholds": {
+    "min_cov_eeg": 0.95,
+    "min_cov_emg": 0.95,
+    "min_cov_et": 0.75,
+    "min_et_valid": 0.7
+  },
+  "sample_weight_policy": {
+    "rest_sample_weight": 1.0,
+    "min_active_sample_weight": 0.05,
+    "note": "Rest windows receive nonzero weight even when Phase-2A w_label=0."
+  }
+}

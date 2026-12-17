@@ -1,0 +1,12 @@
+# Everything a session writes (participants' recordings, plans, results, analysis) stays on the experiment PC.
+Live/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.venv_robot/
+
+# robot_teach.py: earlier takes and replay measurements
+experiment/robot_tasks/old/
+experiment/robot_tasks/replays/

@@ -1,0 +1,14 @@
+# Python and Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Data, predictions, trained weights and results live in the data packages (main README, "Data");
+# *.out files are SLURM job logs
+*.csv
+*.npz
+*.pt
+*_Output/
+*.out

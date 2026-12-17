@@ -1,0 +1,11 @@
+# Python and Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Raw data and outputs live in the data packages (main README, "Data")
+*.csv
+*.npz
+*_Output/

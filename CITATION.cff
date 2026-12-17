@@ -1,0 +1,50 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper below."
+title: "BioGazeFormer: reliability-supervised evidential fusion of EEG, EMG and eye tracking for human-robot interaction"
+type: software
+license: MIT
+authors:
+  - family-names: Sultan
+    given-names: Tipu
+    orcid: "https://orcid.org/0009-0002-8607-0386"
+    affiliation: "Saint Louis University"
+  - family-names: Sangani
+    given-names: Param
+    affiliation: "Saint Louis University"
+  - family-names: Liu
+    given-names: Guangping
+    affiliation: "Saint Louis University"
+  - family-names: Akbarpour
+    given-names: Hadi
+    affiliation: "Saint Louis University"
+  - family-names: Babaiasl
+    given-names: Madi
+    affiliation: "Saint Louis University"
+keywords:
+  - multimodal information fusion
+  - human-robot interaction
+  - intent decoding
+  - sensor reliability
+  - uncertainty
+  - evidential deep learning
+  - EEG
+  - EMG
+  - eye tracking
+preferred-citation:
+  type: article
+  title: "Sensor Fault or Unclear Intent? Reliability-Supervised Evidential Fusion of EEG, EMG and Eye Tracking for Human-Robot Interaction"
+  authors:
+    - family-names: Sultan
+      given-names: Tipu
+      orcid: "https://orcid.org/0009-0002-8607-0386"
+    - family-names: Sangani
+      given-names: Param
+    - family-names: Liu
+      given-names: Guangping
+    - family-names: Akbarpour
+      given-names: Hadi
+    - family-names: Babaiasl
+      given-names: Madi
+  journal: "Information Fusion"
+  year: 2026
+  status: submitted

@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Intent Decoder</title>
+<style>
+  :root {
+    color-scheme: light;
+    --plane:        #f9f9f7;
+    --surface:      #fcfcfb;
+    --ink:          #0b0b0b;
+    --ink-2:        #52514e;
+    --muted:        #898781;
+    --grid:         #e1e0d9;
+    --axis:         #c3c2b7;
+    --border:       rgba(11,11,11,0.10);
+    --accent:       #2a78d6;
+    --accent-soft:  #cde2fb;
+    --bar-rest:     #898781;
+    /* sensor identity (categorical slots 1-3, validated all-pairs light+dark) */
+    --s-eeg:        #2a78d6;
+    --s-emg:        #eb6834;
+    --s-et:         #1baf7a;
+    /* status (reserved for state; always with icon + label) */
+    --good:         #0ca30c;
+    --critical:     #d03b3b;
+    --warning:      #fab219;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --plane:       #0d0d0d;
+      --surface:     #1a1a19;
+      --ink:         #ffffff;
+      --ink-2:       #c3c2b7;
+      --muted:       #898781;
+      --grid:        #2c2c2a;
+      --axis:        #383835;
+      --border:      rgba(255,255,255,0.10);
+      --accent:      #3987e5;
+      --accent-soft: #184f95;
+      --bar-rest:    #898781;
+      --s-eeg:       #3987e5;
+      --s-emg:       #d95926;
+      --s-et:        #199e70;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --plane:       #0d0d0d;
+    --surface:     #1a1a19;
+    --ink:         #ffffff;
+    --ink-2:       #c3c2b7;
+    --muted:       #898781;
+    --grid:        #2c2c2a;
+    --axis:        #383835;
+    --border:      rgba(255,255,255,0.10);
+    --accent:      #3987e5;
+    --accent-soft: #184f95;
+    --bar-rest:    #898781;
+    --s-eeg:       #3987e5;
+    --s-emg:       #d95926;
+    --s-et:        #199e70;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0 16px 28px;
+    background: var(--plane); color: var(--ink);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; }
+
+  header { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; padding: 20px 2px 14px; }
+  h1 { font-size: 17px; font-weight: 640; margin: 0; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .spacer { flex: 1 1 auto; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); display: inline-block; }
+  .dot.on { background: var(--good); }
+  button.theme {
+    font: inherit; font-size: 13px; color: var(--ink-2); cursor: pointer;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 5px 11px;
+  }
+
+  .banner { margin: 0 0 14px; padding: 10px 14px; border-radius: 12px; font-weight: 620; font-size: 14px;
+            color: var(--critical); background: color-mix(in srgb, var(--critical) 9%, var(--surface));
+            border: 1px solid color-mix(in srgb, var(--critical) 40%, transparent); }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; min-width: 0; }
+  .grid { display: grid; gap: 14px; }
+  .row3 { grid-template-columns: 1.15fr 1fr 1fr; }
+  .row2 { grid-template-columns: 1.15fr 1fr; margin-top: 14px; }
+  .halves { grid-template-columns: 1fr 1fr; gap: 22px; }
+  @media (max-width: 980px) { .row3, .row2, .halves { grid-template-columns: 1fr; } }
+
+  .label { font-size: 11px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted);
+           font-weight: 600; margin: 0 0 14px; }
+  .sublabel { font-size: 13px; font-weight: 620; color: var(--ink); margin: 0 0 10px; }
+  .caption { color: var(--muted); font-size: 12px; margin: 12px 0 0; }
+
+  /* intent card */
+  .hero-name { font-size: clamp(42px, 6vw, 64px); font-weight: 680; line-height: 1; letter-spacing: -0.03em; margin: 2px 0 10px; }
+  .hero-name.nosig { color: var(--muted); }
+  .hero-meta { display: flex; gap: 22px; flex-wrap: wrap; color: var(--ink-2); font-size: 13px; }
+  .hero-meta b { color: var(--ink); font-weight: 620; }
+  .hero-meta .quiet, .hero-meta .quiet b { color: var(--muted); font-weight: 500; }
+
+  /* chips / pills: state colour + icon + words, never colour alone */
+  .chip { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 14px; font-weight: 640;
+          padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); color: var(--ink-2); }
+  .chip .ic { font-size: 13px; line-height: 1; }
+  .chip.good { color: var(--good); border-color: color-mix(in srgb, var(--good) 45%, transparent); }
+  .chip.warning { color: var(--ink); background: color-mix(in srgb, var(--warning) 22%, transparent);
+                  border-color: color-mix(in srgb, var(--warning) 60%, transparent); }
+  .chip.critical { color: var(--critical); background: color-mix(in srgb, var(--critical) 9%, transparent);
+                   border-color: color-mix(in srgb, var(--critical) 45%, transparent); }
+  .chip.muted { color: var(--muted); }
+
+  /* meters */
+  .meter { margin-bottom: 13px; }
+  .meter:last-child { margin-bottom: 0; }
+  .meter-head { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--ink-2); margin-bottom: 5px; }
+  .meter-head b { color: var(--ink); font-weight: 620; font-variant-numeric: tabular-nums; }
+  .key { display: inline-block; width: 14px; height: 2px; border-radius: 1px; vertical-align: middle; margin-right: 7px; }
+  .track { position: relative; display: block; height: 10px; background: var(--grid); border-radius: 4px; overflow: hidden; }
+  .fill { display: block; height: 100%; width: 0%; background: var(--accent); border-radius: 0 4px 4px 0;
+          transition: width .12s linear, background-color .12s linear; }
+  .tick { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink-2); opacity: .55; }
+  .meter.mid .fill { background: var(--warning); }
+  .meter.low .fill, .meter.alarm .fill { background: var(--critical); }
+  .meter.hi .fill { background: var(--warning); }
+  .meter.absent .fill { background: var(--muted); }
+
+  /* posterior bars */
+  .bar-row { display: grid; grid-template-columns: 62px 1fr 46px; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .bar-row:last-child { margin-bottom: 0; }
+  .bar-name { font-size: 13px; color: var(--ink-2); }
+  .bar-row.lead .bar-name { color: var(--ink); font-weight: 620; }
+  .bar-row .track { height: 16px; }
+  .bar-row .fill { background: var(--bar-rest); }
+  .bar-row.lead .fill { background: var(--accent); }
+  .bar-val { font-size: 12px; color: var(--ink-2); text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* trial card */
+  .verdict { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .verdict-name { font-size: 27px; font-weight: 660; letter-spacing: -0.02em; }
+  .tag { font-size: 12px; font-weight: 640; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--ink-2); }
+  .tag.ok { color: var(--good); border-color: color-mix(in srgb, var(--good) 40%, transparent); }
+  .tag.miss { color: var(--critical); border-color: color-mix(in srgb, var(--critical) 40%, transparent); }
+  .trial-meta { color: var(--ink-2); font-size: 13px; margin-top: 10px; }
+  .trial-meta b { color: var(--ink); font-weight: 620; }
+  .warn { color: var(--critical); font-weight: 620; }
+
+  /* timeline */
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-2); margin: -4px 0 8px; }
+  .legend span { display: inline-flex; align-items: center; }
+  .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+  .timeline { position: relative; width: 100%; outline: none; }
+  .timeline:focus-visible { box-shadow: 0 0 0 2px var(--accent-soft); border-radius: 8px; }
+  .timeline svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .tip { position: absolute; pointer-events: none; min-width: 190px; padding: 9px 11px; border-radius: 10px;
+         background: var(--surface); border: 1px solid var(--border); box-shadow: 0 6px 24px rgba(0,0,0,.12);
+         font-size: 12.5px; color: var(--ink-2); z-index: 5; }
+  .tip .t-head { color: var(--muted); margin-bottom: 4px; }
+  .tip .t-row { display: flex; justify-content: space-between; gap: 14px; }
+  .tip .t-row b { color: var(--ink); font-weight: 640; font-variant-numeric: tabular-nums; }
+
+  /* session analysis */
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .tile { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+  .tile .t-label { font-size: 12.5px; color: var(--ink-2); }
+  .tile .t-value { font-size: 26px; font-weight: 660; letter-spacing: -0.02em; margin-top: 2px; }
+  .tile .t-note { font-size: 12px; color: var(--muted); }
+  .stack { display: flex; gap: 2px; height: 22px; border-radius: 4px; overflow: hidden; background: var(--grid); }
+  .stack i { display: block; height: 100%; }
+  .rows { margin-top: 12px; font-size: 13px; color: var(--ink-2); }
+  .rows div { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
+  .rows b { color: var(--ink); font-weight: 620; font-variant-numeric: tabular-nums; }
+  .cm { display: grid; gap: 2px; font-size: 12px; }
+  .cm .h { color: var(--muted); display: flex; align-items: center; justify-content: center; padding: 2px; }
+  .cm .rh { justify-content: flex-start; }
+  .cm .c { height: 30px; border-radius: 4px; display: flex; align-items: center; justify-content: center;
+           font-weight: 620; font-variant-numeric: tabular-nums; background: var(--grid); color: var(--ink-2); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12px; padding: 6px 8px; border-bottom: 1px solid var(--grid); }
+  td { padding: 6px 8px; border-bottom: 1px solid var(--grid); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  td b { color: var(--ink); font-weight: 620; }
+  .tbl-wrap { max-height: 320px; overflow: auto; margin-top: 6px; }
+  .ok-t { color: var(--good); font-weight: 640; }
+  .miss-t { color: var(--critical); font-weight: 640; }
+
+  footer { color: var(--muted); font-size: 12.5px; margin-top: 16px; padding: 0 4px; display: flex; gap: 20px; flex-wrap: wrap; }
+  footer b { color: var(--ink-2); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* robot response + protocol */
+  .robot { display: grid; grid-template-columns: 1.55fr 1fr; gap: 14px; margin-bottom: 14px; }
+  @media (max-width: 980px) { .robot { grid-template-columns: 1fr; } }
+  .tagline { margin-left: 8px; font-size: 10.5px; letter-spacing: .06em; padding: 2px 8px; border-radius: 999px;
+             border: 1px solid var(--border); color: var(--muted); font-weight: 600; }
+  .cmd { display: inline-flex; align-items: center; gap: 14px; padding: 10px 24px 10px 18px; border-radius: 16px;
+         border: 1.5px solid var(--border); color: var(--ink-2); max-width: 100%; }
+  .cmd .c-ic { font-size: 28px; line-height: 1; min-width: 30px; text-align: center; }
+  .cmd .c-word { font-size: clamp(34px, 5vw, 50px); font-weight: 720; letter-spacing: -0.02em; line-height: 1.05; }
+  .cmd .c-sub { font-size: 17px; font-weight: 620; color: var(--ink); }
+  .cmd.stop { color: var(--critical); background: color-mix(in srgb, var(--critical) 9%, var(--surface));
+              border-color: color-mix(in srgb, var(--critical) 50%, transparent); }
+  .cmd.hold { color: var(--ink); background: color-mix(in srgb, var(--warning) 24%, var(--surface));
+              border-color: color-mix(in srgb, var(--warning) 70%, transparent); }
+  .cmd.act { color: var(--good); background: color-mix(in srgb, var(--good) 9%, var(--surface));
+             border-color: color-mix(in srgb, var(--good) 50%, transparent); }
+  .cmd-note { color: var(--ink-2); font-size: 13.5px; margin-top: 10px; min-height: 1.4em; }
+  .rules { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .rule { font-size: 13px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+  .rule b { font-weight: 640; }
+  .rule.on.sensor { color: var(--critical); background: color-mix(in srgb, var(--critical) 9%, transparent);
+                    border-color: color-mix(in srgb, var(--critical) 50%, transparent); }
+  .rule.on.intent { color: var(--ink); background: color-mix(in srgb, var(--warning) 24%, transparent);
+                    border-color: color-mix(in srgb, var(--warning) 70%, transparent); }
+  .rule.on.clear { color: var(--good); background: color-mix(in srgb, var(--good) 9%, transparent);
+                   border-color: color-mix(in srgb, var(--good) 50%, transparent); }
+  .others { margin-top: 14px; font-size: 13px; color: var(--ink-2); display: flex; gap: 8px 22px; flex-wrap: wrap; align-items: center; }
+  .mini { display: inline-flex; gap: 6px; align-items: center; font-weight: 640; font-size: 12.5px; padding: 2px 10px;
+          border-radius: 999px; border: 1px solid var(--border); color: var(--ink-2); margin-left: 6px; }
+  .mini.stop { color: var(--critical); border-color: color-mix(in srgb, var(--critical) 45%, transparent); }
+  .mini.hold { color: var(--ink); background: color-mix(in srgb, var(--warning) 22%, transparent);
+               border-color: color-mix(in srgb, var(--warning) 60%, transparent); }
+  .mini.act { color: var(--good); border-color: color-mix(in srgb, var(--good) 45%, transparent); }
+  .proto-block { font-size: 19px; font-weight: 660; letter-spacing: -0.01em; }
+  .proto-meta { color: var(--ink-2); font-size: 13.5px; margin-top: 3px; }
+  .proto-meta b { color: var(--ink); font-weight: 620; }
+  .proto-phase { font-size: 15.5px; font-weight: 640; margin-top: 12px; }
+  .truth { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .truth .chip { margin-top: 0; font-size: 12.5px; padding: 4px 10px; }
+  .proto-last { color: var(--muted); font-size: 12.5px; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Live intent decoder</h1>
+    <span class="sub"><span class="dot" id="dot"></span> <span id="session">waiting for a session</span></span>
+    <span class="tagline" id="rehearsal" hidden style="color:var(--critical)">REHEARSAL — RECORDED DATA, NOT A LIVE PARTICIPANT</span>
+    <span class="sub" id="model"></span>
+    <span class="spacer"></span>
+    <button class="theme" id="theme">Theme</button>
+  </header>
+
+  <div class="banner" id="banner" hidden></div>
+
+  <div class="robot">
+    <section class="card" aria-live="polite">
+      <p class="label">Robot response <span class="tagline">SIMULATED</span> <span class="tagline">CAUSE-AWARE POLICY</span></p>
+      <div class="cmd" id="cmd"><span class="c-ic">&middot;</span><span class="c-word">&mdash;</span><span class="c-sub"></span></div>
+      <div class="cmd-note" id="cmd-note">waiting for the decoder</div>
+      <div class="rules" id="rules">
+        <span class="rule sensor"><b>sensor problem</b> &rarr; STOP</span>
+        <span class="rule intent"><b>intent unclear</b> &rarr; HOLD</span>
+        <span class="rule clear"><b>intent clear</b> &rarr; ACT</span>
+      </div>
+      <div class="others" id="others"></div>
+    </section>
+    <section class="card">
+      <p class="label">Protocol</p>
+      <div id="proto"></div>
+    </section>
+  </div>
+
+  <div class="grid row3">
+    <section class="card" aria-live="polite">
+      <p class="label">What the person wants</p>
+      <div class="hero-name" id="hero">&mdash;</div>
+      <div class="hero-meta">
+        <span>moving <b id="pact">&mdash;</b></span>
+        <span>lag <b id="lag">&mdash;</b></span>
+        <span class="quiet">decision confidence <b id="conf">&mdash;</b></span>
+      </div>
+      <div class="chip muted" id="decision"><span class="ic">&middot;</span><span>waiting</span></div>
+    </section>
+
+    <section class="card">
+      <p class="label">Why is the model unsure?</p>
+      <div class="chip muted" id="cause" style="margin:0 0 16px"><span class="ic">&middot;</span><span>no readout yet</span></div>
+      <div class="meter" id="m-sensor">
+        <div class="meter-head"><span>From the sensors (least trusted sensor)</span><b id="v-sensor">&mdash;</b></div>
+        <span class="track"><span class="fill"></span><span class="tick" style="left:80%"></span></span>
+      </div>
+      <div class="meter" id="m-intent">
+        <div class="meter-head"><span>From the person (intent unclear or changing)</span><b id="v-intent">&mdash;</b></div>
+        <span class="track"><span class="fill"></span><span class="tick" style="left:45%"></span></span>
+      </div>
+      <p class="caption" id="cause-note">The tick on each bar is the decision rule: sensor bar past 0.80
+        (a sensor trusted below 0.20) = check that sensor; person bar past 0.45 = wait for the person.
+        <span id="conflict"></span></p>
+    </section>
+
+    <section class="card">
+      <p class="label">Last trial</p>
+      <div class="verdict">
+        <span class="verdict-name" id="t-name">&mdash;</span>
+        <span class="tag" id="t-tag" hidden></span>
+      </div>
+      <div class="trial-meta" id="t-meta">no trial yet</div>
+    </section>
+  </div>
+
+  <div class="grid row2">
+    <section class="card">
+      <p class="label">Belief over tasks</p>
+      <div id="bars"></div>
+    </section>
+    <section class="card">
+      <p class="label">Sensor reliability now</p>
+      <div id="meters"></div>
+      <p class="caption">How far each sensor can be trusted in this window (red below 0.20).
+        &ldquo;no data&rdquo; = the stream is missing, ignored, or delivered no valid sample.</p>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:14px">
+    <p class="label">Last 60 seconds</p>
+    <div class="legend" id="tl-legend"></div>
+    <div class="timeline" id="tl" tabindex="0" aria-label="Timeline of the last 60 seconds. Use the left and right arrow keys to inspect windows."></div>
+  </section>
+
+  <section class="card" style="margin-top:14px">
+    <p class="label">Session analysis</p>
+    <div class="tiles" id="tiles"></div>
+    <div class="grid halves">
+      <div>
+        <p class="sublabel">Time by reason (all windows this session)</p>
+        <div class="stack" id="cause-stack" role="img" aria-label="Share of windows by reason"></div>
+        <div class="rows" id="cause-rows"></div>
+      </div>
+      <div>
+        <p class="sublabel">Sensor health (all windows this session)</p>
+        <div class="rows" id="sensor-rows"></div>
+      </div>
+    </div>
+    <div class="grid halves" style="margin-top:22px">
+      <div>
+        <p class="sublabel">Scored trials: cued (rows) vs decoded (columns)</p>
+        <div class="cm" id="cm"></div>
+      </div>
+      <div>
+        <p class="sublabel">Accuracy per cued task</p>
+        <table><thead><tr><th>Task</th><th>Trials</th><th>Correct</th><th>Accuracy</th></tr></thead>
+          <tbody id="per-task"></tbody></table>
+      </div>
+    </div>
+    <p class="sublabel" style="margin-top:22px">Simulated robot, scored trials: what each policy executed</p>
+    <table><thead><tr><th>Policy</th><th>Trials</th><th>Right task</th><th>Wrong task</th><th>Nothing executed</th></tr></thead>
+      <tbody id="robot-sum"></tbody></table>
+    <p class="caption">The robot executes once per trial, after 3 agreeing windows that pass the policy's gate.
+      On a REST trial, executing anything is wrong. Paper numbers: live_analysis.py.</p>
+    <p class="sublabel" style="margin-top:22px">Trial history (newest first)</p>
+    <div class="tbl-wrap">
+      <table><thead><tr><th>#</th><th>Time</th><th>Cued</th><th>Decoded</th><th>Result</th><th>Movement</th>
+        <th>Confidence</th><th>Sensors</th><th>Robot: cause-aware · conf. only · always</th></tr></thead><tbody id="history"></tbody></table>
+    </div>
+  </section>
+
+  <footer>
+    <span>windows <b id="n-win">0</b></span>
+    <span>rate <b id="rate">&mdash;</b></span>
+    <span>missing <b id="missing">none</b></span>
+  </footer>
+</div>
+
+<script>
+const TASKS = ["REST", "Clock", "Bottle", "Fan", "Plant", "Wave"];
+const KEYS  = ["p_REST", "p_Clock", "p_Bottle", "p_Fan", "p_Plant", "p_Wave"];
+const SENS  = [["EEG", "r_EEG", "--s-eeg"], ["EMG", "r_EMG", "--s-emg"], ["ET", "r_ET", "--s-et"]];
+const R_MIN = 0.2, INTENT_MIN = 0.45, SPAN_S = 60;
+const REASONS = [   // kind, label, colour token, icon
+  ["clear", "Clear", "--good", "✓"],
+  ["intent", "Intent unclear or changing", "--warning", "⏸"],
+  ["sensor", "Sensor problem", "--critical", "!"],
+  ["nosignal", "No usable sensor", "--muted", "✕"],
+];
+const $ = (id) => document.getElementById(id);
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const pct = (x, d = 0) => (x == null || !isFinite(x) ? "—" : (100 * x).toFixed(d) + "%");
+const num = (x) => (typeof x === "number" && isFinite(x) ? x : null);
+const isTrue = (v) => v === true || String(v).toLowerCase() === "true";
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+/* ---- theme toggle; storage can throw in a private window, so it is optional */
+try { const s = localStorage.getItem("viz-theme"); if (s) document.documentElement.setAttribute("data-theme", s); } catch (e) {}
+$("theme").addEventListener("click", () => {
+  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+  const now = document.documentElement.getAttribute("data-theme") || (dark ? "dark" : "light");
+  const next = now === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  try { localStorage.setItem("viz-theme", next); } catch (e) {}
+  renderTimeline(); renderStats(stats); renderTrials();
+});
+
+/* ---- reason / decision from one window (same rules as realtime_app.cause_of) */
+function causeKind(w) {
+  const c = String(w.cause || "");
+  if (!c) return "none";
+  if (c.startsWith("no usable")) return "nosignal";
+  if (c.startsWith("sensor problem")) return "sensor";
+  if (c.startsWith("intent")) return "intent";
+  return "clear";
+}
+/* what confidence alone says about this window (the confidence-only policy's only input) */
+function decision(w) {
+  if (causeKind(w) === "nosignal") return ["muted", "✕", "No usable sensor — nothing to decode"];
+  if (isTrue(w.commit)) return ["good", "✓", "Confidence alone: sure"];
+  return ["muted", "?", "Confidence alone: unsure, cannot say why"];
+}
+function sensorsNamed(cause) {
+  const c = String(cause || ""); if (!c.startsWith("sensor problem")) return [];
+  const body = c.split(": ").slice(1).join(": ");
+  return ["EEG", "EMG", "ET"].filter((m) => body.includes(m));
+}
+
+/* ---- robot response (policies.py; the decoder logs the three policies' command per window) */
+const POL = [["cause_aware", "Cause-aware"], ["conf_only", "Confidence only"], ["always_act", "Always act"]];
+const CMD = {   // command -> class, icon, word, timeline colour
+  STOP: ["stop", "■", "STOP", "--critical"], HOLD: ["hold", "⏸", "HOLD", "--warning"],
+  ACT: ["act", "▶", "ACT", "--good"], MOVING: ["act", "▶", "EXECUTING", "--good"],
+  CONFIRM: ["wait", "…", "CONFIRMING", "--accent-soft"], IDLE: ["wait", "·", "IDLE", "--grid"],
+};
+function renderRobot(w) {
+  const v4 = w.model === "V4", kind = causeKind(w);
+  const cmd = String(w.robot_cause_aware || ""), task = String(w.robot_cause_aware_task || "");
+  const box = $("cmd"), note = $("cmd-note");
+  let cls = "", ic = "·", word = "—", sub = "", text = "";
+  if (!cmd) {
+    text = "This decoder logs no robot commands: restart the session with the current code.";
+  } else if (!v4) {
+    text = "The cause-aware policy needs the model's cause readout, which this session does not log.";
+  } else {
+    [cls, ic, word] = CMD[cmd] || ["wait", "·", cmd];
+    const named = sensorsNamed(w.cause);
+    sub = cmd === "STOP" ? (kind === "nosignal" ? "no usable sensor data" : "check " + named.join(" + "))
+        : cmd === "HOLD" ? "wait for the person"
+        : cmd === "ACT" ? "start " + task
+        : cmd === "MOVING" ? task
+        : cmd === "CONFIRM" ? task + "?"
+        : "person at rest";
+    text = cmd === "STOP" ? (kind === "nosignal" ? "No sensor can be trusted: the robot stops."
+                                                 : `${named.join(" and ")} cannot be trusted: the robot stops and asks for a check.`)
+         : cmd === "HOLD" ? (task ? `Paused during ${task}. ` : "") + "The intent is unclear or changing: the robot waits for the person."
+         : cmd === "ACT" ? `Intent clear in 3 windows in a row: the robot starts ${task}.`
+         : cmd === "MOVING" ? `Executing ${task} (once per trial).`
+         : cmd === "CONFIRM" ? `Intent clear: ${task} needs 3 agreeing windows before the robot acts.`
+         : "Intent clear: the person is at rest, the robot waits at home.";
+  }
+  const armNow = armState();          // robot experiment: the physical arm, from the runner's events
+  if (armNow) {
+    [cls, ic, word, sub] = ["act", "▶", "ROBOT EXECUTING", armNow];
+    text = "The arm completes the task; the person's signals are ignored until it is home.";
+  }
+  box.className = "cmd " + (cls === "wait" ? "" : cls);
+  box.replaceChildren(el("span", "c-ic", ic), el("span", "c-word", word), el("span", "c-sub", sub));
+  note.textContent = text;
+  for (const k of ["sensor", "intent", "clear"]) {
+    document.querySelector(`.rule.${k}`).classList.toggle("on", v4 && !!cmd && (k === kind || (k === "sensor" && kind === "nosignal")));
+  }
+  const others = $("others"); others.replaceChildren();
+  if (cmd) {
+    others.append(el("span", null, "Same windows, other policies:"));
+    for (const [p, lab] of POL.slice(1)) {
+      const c = String(w[`robot_${p}`] || ""); if (!c) continue;
+      const t = String(w[`robot_${p}_task`] || ""); const [mc, mi, mw] = CMD[c] || ["wait", "·", c];
+      const s = el("span"); s.append(document.createTextNode(lab), el("span", "mini " + mc, `${mi} ${mw}${t && c !== "IDLE" ? " " + t : ""}`));
+      others.append(s);
+    }
+  }
+}
+
+/* the physical arm (run_experiment --robot): the task it is executing, or null */
+function armState() {
+  for (let i = events.length - 1; i >= 0; i--) {
+    const k = events[i].kind;
+    if (k === "robot_done" || k === "robot_stop" || k === "session_end") return null;
+    if (k === "robot_act") return String(events[i].task || "");
+  }
+  return null;
+}
+
+/* ---- protocol (events.csv from run_experiment.py): block, trial, phase, true condition */
+const BLOCKS = { P: "Practice", A: "Block A · clear intent", B: "Block B · changing intent", C: "Block C · sensor fault",
+                 D: "Block D · fault and changing intent", E: "Block E · calibration", A2: "Block A again · after calibration" };
+const TYPES = { clear: "act at once", rest: "rest", delib: "deliberation", change: "change of mind", fault: "fault",
+                both: "deliberation + fault", calib: "calibration" };
+const CHANGE_S = 2.5;          // after a switch cue, the intent counts as changing for this long (live_analysis.py)
+let events = [];
+function protoState() {
+  const s = { block: null, trial: null, k: null, n: null, type: null, task: null, phase: null, fault: null,
+              faultReq: null, delib: false, switchT: null, last: null, ended: false };
+  for (const e of events) {
+    const kd = e.kind;
+    if (kd === "session_start") { s.phase = "Session started"; continue; }
+    if (kd === "session_end") { s.phase = "Session finished"; s.ended = true; continue; }
+    if (kd === "decision") { s.last = e; continue; }
+    if (kd === "block_start") { Object.assign(s, { block: e.block, trial: null, k: null, n: e.n, type: null, task: null, phase: "Block starting", delib: false, switchT: null }); continue; }
+    if (kd === "block_end") { s.phase = "Block finished"; continue; }
+    if (kd === "pause") { s.phase = "Paused"; continue; }
+    if (kd === "resume") { s.phase = "Resumed"; continue; }
+    if (kd === "trial_start") Object.assign(s, { block: e.block, trial: e.trial, k: e.k, n: e.n, type: e.type, task: e.task, delib: false, switchT: null });
+    s.phase = { trial_start: "Trial starting", look_around: "Looking around (random places)",
+      fault_request: `Experimenter: apply the ${e.detail} fault`, fault_on: `${e.detail} fault in place`,
+      delib_start: "Deciding between " + String(e.detail || "").split("|").join(", "),
+      delib_end: `Go: ${e.task}`, cue: e.task === "REST" ? "Resting (cued)" : `Performing ${e.task}`,
+      switch: `Changed mind: now ${e.task}`, stop: "Stopped, back to rest",
+      fault_off_request: "Experimenter: remove the fault", fault_off: "Fault removed",
+      trial_end: "Trial over", bad: "Trial marked bad (repeated later)",
+      robot_act: `Robot executing ${e.task}`, robot_done: "Robot back home", robot_stop: "Arm stopped by the operator",
+      act_timeout: "Task time over, no action yet", no_act: "The arm did not act" }[kd] || s.phase;
+    if (kd === "fault_request") s.faultReq = e.detail;
+    if (kd === "fault_on") s.fault = e.detail;
+    if (kd === "fault_off") { s.fault = null; s.faultReq = null; }
+    if (kd === "delib_start") s.delib = true;
+    if (kd === "delib_end" || kd === "trial_end") s.delib = false;
+    if (kd === "switch") s.switchT = e.t_perf;
+  }
+  return s;
+}
+function renderProtocol(nowPerf) {
+  const box = $("proto"); box.replaceChildren();
+  if (!events.length) {
+    box.append(el("div", "proto-block", "Free mode"),
+      el("div", "proto-meta", "No protocol running (run_experiment.py starts one). The robot follows the person and acts once per movement."));
+    return;
+  }
+  const s = protoState();
+  box.append(el("div", "proto-block", s.block ? (BLOCKS[s.block] || "Block " + s.block) : "Live experiment"));
+  if (s.trial != null) {
+    const m = el("div", "proto-meta");
+    m.append(document.createTextNode("trial "), el("b", null, `${s.k} of ${s.n}`), document.createTextNode(` · ${TYPES[s.type] || s.type || ""} · task `),
+             el("b", null, String(s.task || "—")), document.createTextNode(` · session trial ${s.trial}`));
+    box.append(m);
+  }
+  box.append(el("div", "proto-phase", s.phase || ""));
+  // true condition, as the analysis will label the windows
+  const tr = el("div", "truth");
+  const changing = s.delib || (s.switchT != null && nowPerf != null && nowPerf - s.switchT < CHANGE_S);
+  const restPhase = /Looking|starting|Stopped|over|Resting|Fault removed|apply|in place/.test(s.phase || "");
+  const chip = (cls, ic, text) => { const c = el("div", "chip " + cls); c.append(el("span", "ic", ic), el("span", null, text)); return c; };
+  if (!s.ended) {
+    tr.append(changing ? chip("warning", "⏸", "intent changing") : restPhase ? chip("muted", "·", "at rest") : chip("good", "✓", "intent clear"));
+    tr.append(s.fault ? chip("critical", "!", `sensor fault: ${s.fault}`) : chip("good", "✓", "sensors intact"));
+  }
+  box.append(el("div", "proto-meta", "True condition now:"), tr);
+  if (s.last) {
+    const ok = String(s.last.detail || "").startsWith("correct");
+    box.append(el("div", "proto-last", `Last decision: trial ${s.last.trial} → ${s.last.task}${s.last.detail ? (ok ? " ✓" : " ✗") : ""}`));
+  }
+}
+function protoIntervals(tEnd) {
+  const iv = [], open = {};
+  const close = (k, t) => { if (open[k]) { iv.push({ kind: k, t0: open[k].t, t1: t, label: open[k].label }); delete open[k]; } };
+  for (const e of events) {
+    const t = num(e.t_perf); if (t == null) continue;
+    switch (e.kind) {
+      case "look_around": close("look", t); open.look = { t, label: "" }; break;
+      case "fault_request": close("look", t); break;
+      case "delib_start": close("look", t); open.delib = { t, label: "deciding" }; break;
+      case "delib_end": close("delib", t); break;
+      case "cue": close("look", t); close("move", t); open.move = { t, label: String(e.task || "") }; break;
+      case "switch": iv.push({ kind: "change", t0: t, t1: t + CHANGE_S, label: "" }); if (open.move) open.move.label += " → " + e.task; break;
+      case "stop": close("move", t); break;
+      case "fault_on": open.fault = { t, label: String(e.detail || "") + " fault" }; break;
+      case "fault_off": close("fault", t); break;
+      case "trial_end": close("look", t); close("delib", t); close("move", t); break;
+    }
+  }
+  for (const k in open) iv.push({ kind: k, t0: open[k].t, t1: tEnd, label: open[k].label });
+  return iv;
+}
+function setChip(node, cls, icon, text) {
+  node.className = "chip " + cls; node.replaceChildren(el("span", "ic", icon), el("span", null, text));
+}
+
+/* ---- static scaffolding */
+const barEls = TASKS.map((name) => {
+  const row = el("div", "bar-row");
+  row.append(el("span", "bar-name", name));
+  const tr = el("span", "track"), f = el("span", "fill"); tr.append(f); row.append(tr);
+  const v = el("span", "bar-val", "—"); row.append(v);
+  $("bars").append(row); return { row, fill: f, val: v };
+});
+const meterEls = SENS.map(([name, , color]) => {
+  const box = el("div", "meter");
+  const head = el("div", "meter-head");
+  const lab = el("span"); const k = el("span", "key"); k.style.background = `var(${color})`; lab.append(k, document.createTextNode(name));
+  const b = el("b", null, "—"); head.append(lab, b);
+  const tr = el("span", "track"), f = el("span", "fill"); tr.append(f);
+  box.append(head, tr); $("meters").append(box); return { box, val: b, fill: f };
+});
+const swatch = (color, text) => { const s = el("span"); const sw = el("span", "sw"); sw.style.background = `var(${color})`; s.append(sw, document.createTextNode(text)); return s; };
+$("tl-legend").replaceChildren(
+  ...SENS.map(([n, , c]) => { const s = el("span"); const k = el("span", "key"); k.style.background = `var(${c})`; s.append(k, document.createTextNode(n + " reliability")); return s; }),
+  ...REASONS.map(([, lab, c, ic]) => swatch(c, ic + " " + lab)),
+  swatch("--accent", "task cued"), swatch("--warning", "deciding / change of mind"), swatch("--critical", "sensor fault (true)"),
+  ...["STOP", "HOLD", "ACT", "CONFIRM"].map((k) => swatch(CMD[k][3], "robot " + CMD[k][1] + " " + CMD[k][2])));
+
+let windows = [], trials = [], stats = null, lastAt = 0, cursor = null;
+
+/* ---- current window */
+function renderWindow(w) {
+  const probs = KEYS.map((k) => num(w[k]) ?? 0);
+  const kind = causeKind(w), v4 = w.model === "V4";
+  $("model").textContent = w.model ? "model " + w.model : "";
+  const hero = $("hero");
+  hero.textContent = kind === "nosignal" ? "No signal" : (w.name || "—");
+  hero.classList.toggle("nosig", kind === "nosignal");
+  $("pact").textContent = pct(num(w.p_action));
+  $("conf").textContent = pct(num(w.confidence));
+  $("lag").textContent = num(w.latency_s) == null ? "—" : w.latency_s.toFixed(2) + " s";
+  setChip($("decision"), ...decision(w));
+  renderRobot(w);
+  renderProtocol(num(w.decoded_at_s));
+
+  let lead = 0; probs.forEach((p, i) => { if (p > probs[lead]) lead = i; });
+  barEls.forEach((b, i) => {
+    b.fill.style.width = (100 * probs[i]).toFixed(1) + "%";
+    b.val.textContent = probs[i] < 0.005 ? "0%" : pct(probs[i]);
+    b.row.classList.toggle("lead", i === lead && kind !== "nosignal");
+  });
+
+  const gone = String(w.missing || "");
+  meterEls.forEach((m, i) => {
+    const [name, key] = SENS[i]; const r = num(w[key]) ?? 0; const absent = gone.includes(name);
+    const cut = v4 ? R_MIN : 0.5;
+    m.val.textContent = absent ? "no data" : r.toFixed(2) + (v4 && r < cut ? "  unreliable" : "");
+    m.fill.style.width = (100 * (absent ? 1 : r)).toFixed(1) + "%";
+    m.box.classList.toggle("absent", absent);
+    m.box.classList.toggle("low", !absent && r < cut);
+    m.box.classList.toggle("mid", !absent && v4 && r >= cut && r < 0.5);
+  });
+
+  // why unsure (V4 only)
+  if (!v4) {
+    setChip($("cause"), "muted", "·", "This session logs no cause readout");
+  } else {
+    const r = REASONS.find((x) => x[0] === kind) || REASONS[0];
+    const cls = { clear: "good", intent: "warning", sensor: "critical", nosignal: "muted" }[kind];
+    const text = kind === "sensor" ? "Sensor problem — check " + String(w.cause).split(": ").slice(1).join(": ")
+               : kind === "intent" ? "Intent unclear or changing — wait for the person"
+               : kind === "nosignal" ? "No usable sensor — nothing to decode"
+               : "Clear — sensors trusted, intent clear";
+    setChip($("cause"), cls, r[3], text);
+  }
+  // V4's flag only covers sensors with data; a sensor that streams but delivers no valid sample (or no
+  // usable sensor at all) is fully untrusted, so the "from the sensors" share is total in those cases
+  const silent = String(w.cause || "").includes("no valid data");
+  const sf = kind === "nosignal" || silent ? 1 : num(w.sensor_flag), inf = num(w.intent_flag);
+  const ms = $("m-sensor"), mi = $("m-intent");
+  ms.querySelector(".fill").style.width = sf == null ? "0%" : (100 * sf).toFixed(1) + "%";
+  mi.querySelector(".fill").style.width = inf == null ? "0%" : (100 * Math.min(1, inf)).toFixed(1) + "%";
+  $("v-sensor").textContent = kind === "nosignal" ? "no usable sensor" : sf == null ? "—" : sf.toFixed(2);
+  $("v-intent").textContent = inf == null ? "—" : inf.toFixed(2);
+  ms.classList.toggle("alarm", sf != null && sf > 1 - R_MIN);
+  mi.classList.toggle("hi", inf != null && inf > INTENT_MIN);
+  const cf = num(w.conflict);
+  $("conflict").textContent = cf == null ? "" : `Sensors disagree: ${cf.toFixed(2)}.`;
+
+  $("missing").textContent = gone === "" ? "none" : gone;
+  $("missing").className = gone === "" ? "" : "warn";
+  $("n-win").textContent = stats ? stats.n : windows.length;
+}
+
+/* ---- timeline: four lanes on one shared time axis (seconds ago) */
+const LANES = [
+  { key: "proto", title: "Protocol: what the person was asked to do, and true sensor faults", h: 34 },
+  { key: "move", title: "Moving: p(action)", h: 64 },
+  { key: "rel", title: "Sensor reliability", h: 92 },
+  { key: "int", title: "Intent unclear or changing", h: 56 },
+  { key: "cause", title: "Reason", h: 14 },
+  { key: "robot", title: "Robot, cause-aware policy (simulated)", h: 14 },
+];
+function renderTimeline() {
+  const box = $("tl"); const W = Math.max(320, box.clientWidth); const PADL = 4, PADR = 44, GAP = 22, AX = 22;
+  // each lane = 16 px title + its height, lanes GAP apart, then the time axis labels (AX) below the last lane
+  const H = LANES.reduce((s, l) => s + 16 + l.h, 0) + (LANES.length - 1) * GAP + AX;
+  const t1 = windows.length ? windows[windows.length - 1].window_end_s : 0, t0 = t1 - SPAN_S;
+  const rec = windows.filter((w) => w.window_end_s >= t0);
+  const X = (t) => PADL + (W - PADL - PADR) * (t - t0) / SPAN_S;
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", W); svg.setAttribute("height", H);
+  const add = (tag, attrs, text) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (text != null) n.textContent = text; svg.append(n); return n; };
+  const ink2 = css("--ink-2"), muted = css("--muted"), grid = css("--grid"), axis = css("--axis"), accent = css("--accent");
+  let y0 = 0; const lanePos = {};
+  for (const L of LANES) {
+    const top = y0 + 16, bot = top + L.h; lanePos[L.key] = [top, bot];
+    add("text", { x: PADL, y: y0 + 11, "font-size": 11.5, fill: muted, "font-weight": 600 }, L.title);
+    const Y = (v) => bot - v * L.h;
+    if (!["cause", "robot", "proto"].includes(L.key)) add("line", { x1: PADL, x2: W - PADR, y1: bot + .5, y2: bot + .5, stroke: axis, "stroke-width": 1 });
+    if (L.key === "move" && rec.length > 1) {
+      const pts = rec.map((w) => [X(w.window_end_s), Y(num(w.p_action) ?? 0)]);
+      add("path", { d: `M${pts[0][0]},${bot}` + pts.map((p) => `L${p[0].toFixed(1)},${p[1].toFixed(1)}`).join("") + `L${pts[pts.length - 1][0]},${bot}Z`, fill: accent, opacity: .1 });
+      add("path", { d: pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(""), fill: "none", stroke: accent, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" });
+    }
+    if (L.key === "rel") {
+      add("line", { x1: PADL, x2: W - PADR, y1: Y(R_MIN), y2: Y(R_MIN), stroke: ink2, "stroke-width": 1, "stroke-dasharray": "4 4", opacity: .6 });
+      add("text", { x: W - PADR + 6, y: Y(R_MIN) + 4, "font-size": 10.5, fill: muted }, "0.20");
+      const ends = [];
+      SENS.forEach(([name, key, color]) => {
+        let d = "", pen = false, last = null, lastT = null;
+        for (const w of rec) {
+          const r = num(w[key]); const ok = r != null && !String(w.missing || "").includes(name);
+          if (!ok) { pen = false; continue; }
+          d += `${pen ? "L" : "M"}${X(w.window_end_s).toFixed(1)},${Y(r).toFixed(1)}`; pen = true; last = r; lastT = w.window_end_s;
+        }
+        if (d) add("path", { d, fill: "none", stroke: css(color), "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" });
+        // direct label only where the line actually reaches "now"; a line that stopped is named by the legend
+        if (last != null && t1 - lastT < 2) ends.push([name, Y(last)]);
+      });
+      ends.sort((a, b) => a[1] - b[1]);
+      const clash = ends.some((e, i) => i && e[1] - ends[i - 1][1] < 11);
+      if (!clash) ends.forEach(([n, y]) => add("text", { x: W - PADR + 6, y: y + 4, "font-size": 11.5, fill: ink2, "font-weight": 600 }, n));
+    }
+    if (L.key === "int" && rec.length > 1) {
+      add("line", { x1: PADL, x2: W - PADR, y1: Y(INTENT_MIN), y2: Y(INTENT_MIN), stroke: ink2, "stroke-width": 1, "stroke-dasharray": "4 4", opacity: .6 });
+      add("text", { x: W - PADR + 6, y: Y(INTENT_MIN) + 4, "font-size": 10.5, fill: muted }, "0.45");
+      const pts = rec.filter((w) => num(w.intent_flag) != null).map((w) => [X(w.window_end_s), Y(Math.min(1, w.intent_flag))]);
+      if (pts.length > 1) add("path", { d: pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(""), fill: "none", stroke: ink2, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" });
+    }
+    if (L.key === "cause") {
+      const cw = Math.max(1, (W - PADL - PADR) * 0.248 / SPAN_S - 2);
+      for (const w of rec) {
+        const k = causeKind(w); const r = REASONS.find((x) => x[0] === k);
+        add("rect", { x: X(w.window_end_s) - cw, y: top, width: cw, height: L.h, rx: 2, fill: r ? css(r[2]) : grid });
+      }
+    }
+    if (L.key === "robot") {
+      const cw = Math.max(1, (W - PADL - PADR) * 0.248 / SPAN_S - 2);
+      for (const w of rec) {
+        const c = CMD[String(w.robot_cause_aware || "")]; if (!c) continue;
+        add("rect", { x: X(w.window_end_s) - cw, y: top, width: cw, height: L.h, rx: 2, fill: css(c[3]) });
+      }
+    }
+    if (L.key === "proto") {
+      // person row (look around / deciding / cued task) above, true fault row below; event times on the same clock
+      const hp = 18, hf = L.h - hp - 3, xl = PADL, xr = W - PADR;
+      add("rect", { x: xl, y: top, width: xr - xl, height: hp, rx: 3, fill: grid, opacity: .45 });
+      for (const iv of protoIntervals(t1)) {
+        if (iv.t1 < t0 || iv.t0 > t1) continue;
+        const a = Math.max(xl, X(iv.t0)), b = Math.min(xr, X(iv.t1)); if (b - a < 1) continue;
+        const fault = iv.kind === "fault";
+        const color = fault ? css("--critical") : iv.kind === "move" ? (iv.label === "REST" ? muted : accent)
+                    : iv.kind === "look" ? css("--axis") : css("--warning");
+        add("rect", { x: a, y: fault ? top + hp + 3 : top, width: b - a, height: fault ? hf : hp, rx: 3, fill: color,
+                      opacity: iv.kind === "change" ? .85 : 1 });
+        if (!fault && iv.label && b - a > 46) add("text", { x: a + 6, y: top + 13, "font-size": 11, fill: iv.kind === "move" ? "#fff" : css("--ink"), "font-weight": 620 }, iv.label);
+        if (fault && b - a > 60) add("text", { x: a + 5, y: top + hp + 3 + hf - 3, "font-size": 9.5, fill: "#fff", "font-weight": 650 }, iv.label);
+      }
+    }
+    y0 = bot + GAP;
+  }
+  // x axis: seconds ago
+  const axY = y0 - GAP + 16;
+  for (const s of [60, 45, 30, 15, 0]) {
+    add("text", { x: X(t1 - s), y: axY, "font-size": 11, fill: muted, "text-anchor": s === 60 ? "start" : s === 0 ? "end" : "middle" }, s ? `-${s} s` : "now");
+  }
+  // crosshair at the inspected window
+  if (cursor != null && rec[cursor]) {
+    const x = X(rec[cursor].window_end_s);
+    add("line", { x1: x, x2: x, y1: 14, y2: y0 - GAP + 2, stroke: ink2, "stroke-width": 1, opacity: .7 });
+  }
+  box.replaceChildren(svg);
+  const tip = el("div", "tip"); tip.hidden = cursor == null || !rec[cursor]; box.append(tip);
+  if (!tip.hidden) fillTip(tip, rec[cursor], t1, X(rec[cursor].window_end_s), W);
+  box._rec = rec; box._X = X;
+}
+function fillTip(tip, w, t1, x, W) {
+  const rows = [["Decoded", w.name || "—"], ["Moving", pct(num(w.p_action))], ["Decision confidence", pct(num(w.confidence))],
+    ...SENS.map(([n, k]) => [n + " reliability", String(w.missing || "").includes(n) ? "no data" : (num(w[k]) ?? 0).toFixed(2)]),
+    ["Intent unclear", num(w.intent_flag) == null ? "—" : w.intent_flag.toFixed(2)],
+    ["Reason", String(w.cause || "—")],
+    ["Robot (cause-aware)", w.robot_cause_aware ? String(w.robot_cause_aware) + (w.robot_cause_aware_task ? " " + w.robot_cause_aware_task : "") : "—"]];
+  tip.replaceChildren(el("div", "t-head", `${(t1 - w.window_end_s).toFixed(1)} s ago`),
+    ...rows.map(([a, b]) => { const r = el("div", "t-row"); r.append(el("span", null, a), el("b", null, b)); return r; }));
+  tip.style.top = "18px";
+  tip.style.left = (x > W * 0.6 ? x - 210 : x + 12) + "px";
+}
+const tlBox = $("tl");
+function setCursorFromX(clientX) {
+  const rect = tlBox.getBoundingClientRect(); const rec = tlBox._rec || []; if (!rec.length) return;
+  const x = clientX - rect.left; let best = 0, bd = Infinity;
+  rec.forEach((w, i) => { const d = Math.abs(tlBox._X(w.window_end_s) - x); if (d < bd) { bd = d; best = i; } });
+  cursor = best; renderTimeline();
+}
+tlBox.addEventListener("pointermove", (e) => setCursorFromX(e.clientX));
+tlBox.addEventListener("pointerleave", () => { cursor = null; renderTimeline(); });
+tlBox.addEventListener("keydown", (e) => {
+  const n = (tlBox._rec || []).length; if (!n) return;
+  if (e.key === "ArrowLeft") cursor = Math.max(0, (cursor ?? n) - 1);
+  else if (e.key === "ArrowRight") cursor = Math.min(n - 1, (cursor ?? n - 2) + 1);
+  else if (e.key === "Escape") cursor = null; else return;
+  e.preventDefault(); renderTimeline();
+});
+tlBox.addEventListener("blur", () => { cursor = null; renderTimeline(); });
+new ResizeObserver(() => renderTimeline()).observe(tlBox);
+
+/* ---- session analysis */
+function tile(label, value, note) {
+  const t = el("div", "tile"); t.append(el("div", "t-label", label), el("div", "t-value", value)); if (note) t.append(el("div", "t-note", note)); return t;
+}
+function renderStats(s) {
+  if (!s) return;
+  const scored = trials.filter((t) => t.cued !== "" && t.cued != null);
+  const ok = scored.filter((t) => isTrue(t.correct)).length;
+  $("tiles").replaceChildren(
+    tile("Trial accuracy", scored.length ? `${ok}/${scored.length}` : "—", scored.length ? pct(ok / scored.length) + " of scored trials" : "no scored trial yet"),
+    tile("Median lag", s.lag_median == null ? "—" : s.lag_median.toFixed(2) + " s", s.lag_p95 == null ? "" : "95th percentile " + s.lag_p95.toFixed(2) + " s"),
+    tile("Decode rate", s.rate == null ? "—" : s.rate.toFixed(1) + "/s", "target 4.0/s (one window per 0.248 s)"),
+    tile("Session", s.minutes == null ? "—" : s.minutes.toFixed(1) + " min", `${s.n} windows decoded`));
+  $("n-win").textContent = s.n;
+  $("rate").textContent = s.rate == null ? "—" : s.rate.toFixed(1) + "/s";
+
+  const total = REASONS.reduce((a, [k]) => a + (s.cause[k] || 0), 0);
+  const stack = $("cause-stack"); stack.replaceChildren();
+  const rows = $("cause-rows"); rows.replaceChildren();
+  if (!total) {
+    rows.append(el("div", null, s.n ? "No cause readout in this session." : "No windows yet."));
+  } else {
+    for (const [k, lab, c, ic] of REASONS) {
+      const n = s.cause[k] || 0; if (!n) continue;
+      const seg = el("i"); seg.style.width = (100 * n / total) + "%"; seg.style.background = `var(${c})`; seg.title = `${lab}: ${pct(n / total)}`;
+      stack.append(seg);
+    }
+    for (const [k, lab, c, ic] of REASONS) {
+      const n = s.cause[k] || 0; const r = el("div"); const l = el("span"); const sw = el("span", "sw"); sw.style.background = `var(${c})`;
+      l.append(sw, document.createTextNode(ic + " " + lab)); r.append(l, el("b", null, `${pct(n / total)}  (${n})`)); rows.append(r);
+    }
+  }
+  const sr = $("sensor-rows"); sr.replaceChildren();
+  for (const [name, , color] of SENS) {
+    const r = el("div"); const l = el("span"); const k = el("span", "key"); k.style.background = `var(${color})`;
+    l.append(k, document.createTextNode(name));
+    const pres = s.present_pct[name], unrel = s.unreliable_pct[name];
+    r.append(l, el("b", null, pres == null || pres === 0 ? "no data all session" : `data ${pct(pres / 100)} · unreliable ${pct(unrel / 100)}`));
+    sr.append(r);
+  }
+  sr.append(el("div", "caption", "data = share of windows with valid samples; unreliable = share of those with reliability below 0.20."));
+}
+function renderTrials() {
+  const scored = trials.filter((t) => t.cued !== "" && t.cued != null);
+  // confusion matrix
+  const M = TASKS.map(() => TASKS.map(() => 0));
+  for (const t of scored) { const i = TASKS.indexOf(String(t.cued)), j = TASKS.indexOf(String(t.intent)); if (i >= 0 && j >= 0) M[i][j]++; }
+  const max = Math.max(1, ...M.flat()); const cm = $("cm"); cm.replaceChildren();
+  cm.style.gridTemplateColumns = `64px repeat(${TASKS.length}, 1fr)`;
+  cm.append(el("div", "h", ""), ...TASKS.map((t) => el("div", "h", t)));
+  const accent = css("--accent");
+  TASKS.forEach((row, i) => {
+    cm.append(el("div", "h rh", row));
+    TASKS.forEach((col, j) => {
+      const n = M[i][j]; const c = el("div", "c", n ? String(n) : "");
+      if (n) { const a = 0.18 + 0.72 * n / max; c.style.background = `color-mix(in srgb, ${accent} ${Math.round(a * 100)}%, transparent)`; c.style.color = a > 0.55 ? "#fff" : css("--ink"); }
+      c.title = `cued ${row}, decoded ${col}: ${n}`; cm.append(c);
+    });
+  });
+  // per task
+  const pt = $("per-task"); pt.replaceChildren();
+  TASKS.forEach((task, i) => {
+    const n = M[i].reduce((a, b) => a + b, 0); if (!n) return;
+    const tr = el("tr"); tr.append(el("td", null, task), el("td", null, String(n)), el("td", null, String(M[i][i])), el("td", null, pct(M[i][i] / n)));
+    pt.append(tr);
+  });
+  if (!pt.children.length) { const tr = el("tr"); const td = el("td", null, "no scored trial yet"); td.colSpan = 4; tr.append(td); pt.append(tr); }
+  // history
+  const hb = $("history"); hb.replaceChildren();
+  for (const t of [...trials].reverse()) {
+    const tr = el("tr"); const scoredT = t.cued !== "" && t.cued != null; const okT = isTrue(t.correct);
+    const res = el("td", scoredT ? (okT ? "ok-t" : "miss-t") : null, scoredT ? (okT ? "✓ correct" : "✗ miss") : "unscored");
+    const n = num(t.n_windows) || 0, a = num(t.n_action_windows) || 0;
+    tr.append(el("td", null, String(t.trial)), el("td", null, String(t.started || "")), el("td", null, scoredT ? String(t.cued) : "—"),
+      el("td", null, String(t.intent || "")), res, el("td", null, n ? `${a}/${n} (${pct(a / n)})` : "—"),
+      el("td", null, pct(num(t.confidence))), el("td", t.sensor_note ? "warn" : null, String(t.sensor_note || "fine")),
+      el("td", null, t.robot_seen ? POL.map(([p]) => robotMark(t, p)).join("  ·  ") : "—"));
+    hb.append(tr);
+  }
+  // simulated robot: what each policy executed in the scored trials (dashboard.py attaches robot_<policy>)
+  const rs = $("robot-sum"); rs.replaceChildren();
+  const withRobot = scored.filter((t) => t.robot_seen);
+  for (const [p, lab] of POL) {
+    let right = 0, wrong = 0, none = 0;
+    for (const t of withRobot) {
+      const ex = t[`robot_${p}`];
+      if (!ex) none++; else if (String(t.cued) !== "REST" && ex === String(t.cued)) right++; else wrong++;
+    }
+    const n = withRobot.length, tr = el("tr");
+    tr.append(el("td", null, lab), el("td", null, String(n)), el("td", right ? "ok-t" : null, n ? `${right} (${pct(right / n)})` : "—"),
+              el("td", wrong ? "miss-t" : null, n ? `${wrong} (${pct(wrong / n)})` : "—"), el("td", null, n ? `${none} (${pct(none / n)})` : "—"));
+    rs.append(tr);
+  }
+  renderStats(stats);
+}
+function robotMark(t, p) {
+  const ex = t[`robot_${p}`];
+  if (!ex) return "—";
+  return ex + (String(t.cued) !== "REST" && ex === String(t.cued) ? " ✓" : t.cued ? " ✗" : "");
+}
+function renderTrial(t) {
+  $("t-name").textContent = t.intent || "—";
+  const tag = $("t-tag");
+  if (t.cued === "" || t.cued == null) { tag.hidden = true; }
+  else { const ok = isTrue(t.correct); tag.hidden = false; tag.textContent = ok ? "✓ correct" : "✗ miss · cued " + t.cued; tag.className = "tag " + (ok ? "ok" : "miss"); }
+  const n = num(t.n_windows) || 0, a = num(t.n_action_windows) || 0;
+  const meta = $("t-meta"); meta.replaceChildren();
+  const parts = [["trial ", String(t.trial)], [" · confidence ", pct(num(t.confidence))], [" · movement ", `${a}/${n} windows (${n ? pct(a / n) : "0%"})`],
+                 [" · ", isTrue(t.commit) ? "committed" : "not committed"]];
+  for (const [p, v] of parts) { meta.append(document.createTextNode(p)); meta.append(el("b", null, v)); }
+  if (t.sensor_note) { meta.append(document.createTextNode(" · ")); meta.append(el("span", "warn", "sensors: " + t.sensor_note)); }
+}
+
+/* ---- live feed */
+function connect() {
+  const es = new EventSource("/events");
+  es.onmessage = (e) => {
+    const msg = JSON.parse(e.data);
+    if (msg.type === "snapshot") {
+      $("session").textContent = msg.session || "waiting for a session";
+      $("rehearsal").hidden = !String(msg.session || "").includes("_sim_");
+      windows = msg.windows || []; trials = msg.trials || []; stats = msg.stats || null; events = msg.events || [];
+      if (trials.length) renderTrial(trials[trials.length - 1]);
+      renderTrials();
+      if (windows.length) { renderWindow(windows[windows.length - 1]); lastAt = performance.now(); }
+      else renderProtocol(null);
+      renderTimeline();
+    } else if (msg.type === "session") {
+      $("session").textContent = msg.session; windows = []; trials = []; stats = null; cursor = null; events = [];
+      $("rehearsal").hidden = !String(msg.session || "").includes("_sim_");
+      renderTrials(); renderTimeline(); renderProtocol(null);
+    } else if (msg.type === "window") {
+      windows.push(msg.row); if (windows.length > 300) windows.shift();
+      if (msg.stats) { stats = msg.stats; renderStats(stats); }
+      renderWindow(msg.row); renderTimeline(); lastAt = performance.now();
+    } else if (msg.type === "trial") {
+      trials.push(msg.row); renderTrial(msg.row); renderTrials();
+    } else if (msg.type === "event") {
+      events.push(msg.row); if (events.length > 2000) events.shift();
+      const last = windows.length ? windows[windows.length - 1] : null;
+      renderProtocol(last ? num(last.decoded_at_s) : null);
+    }
+    $("dot").classList.add("on");
+  };
+  es.onerror = () => { $("dot").classList.remove("on"); };
+}
+connect();
+
+setInterval(() => {
+  const quiet = lastAt ? (performance.now() - lastAt) / 1000 : 0;
+  const b = $("banner");
+  if (windows.length && quiet > 5) {
+    b.hidden = false;
+    b.textContent = `No new window for ${quiet.toFixed(0)} s — the session ended, or the decoder lost its data streams. Check the session terminal.`;
+  } else { b.hidden = true; }
+}, 1000);
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# Python and Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+.venv_robot/
+venv/
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Data and outputs stay in the data packages (see README.md, "Data").
+# Each part folder has its own .gitignore with the rules for its outputs.
