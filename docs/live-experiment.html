@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live experiment · BioGazeFormer</title>
+<meta name="description" content="The closed-loop experiment: real-time decoder, Kinova Gen3 control, session protocol and analysis.">
+<link rel="canonical" href="https://tipusultan199.github.io/BioGazeFormer/live-experiment.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Live experiment · BioGazeFormer">
+<meta property="og:description" content="The closed-loop experiment: real-time decoder, Kinova Gen3 control, session protocol and analysis.">
+<meta property="og:url" content="https://tipusultan199.github.io/BioGazeFormer/live-experiment.html">
+<meta name="theme-color" content="#0c1424">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' aria-hidden='true' focusable='false'%3E%3Crect x='1' y='1' width='30' height='30' rx='8' fill='%230c1424'/%3E%3Cpath d='M9.5 10.5 16 17M22.5 10.5 16 17M16 23.5V17' stroke='%23ffffff' stroke-opacity='.55' stroke-width='1.6' stroke-linecap='round'/%3E%3Ccircle cx='9.5' cy='10.5' r='3.3' fill='%23338ced'/%3E%3Ccircle cx='22.5' cy='10.5' r='3.3' fill='%23f47230'/%3E%3Ccircle cx='16' cy='23.5' r='3.3' fill='%230aac23'/%3E%3Ccircle cx='16' cy='17' r='2.3' fill='%23ffffff'/%3E%3C/svg%3E">
+<script>(function(){try{var t=localStorage.getItem("bgf-theme");if(t==="light"||t==="dark"){document.documentElement.setAttribute("data-theme",t);}}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body class="page-live-experiment">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+<div class="container topbar-inner">
+<button class="icon-btn menu-btn" type="button" aria-label="Open the menu" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<a class="brand" href="index.html"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="8" fill="#0c1424"/><path d="M9.5 10.5 16 17M22.5 10.5 16 17M16 23.5V17" stroke="#ffffff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/><circle cx="9.5" cy="10.5" r="3.3" fill="#338ced"/><circle cx="22.5" cy="10.5" r="3.3" fill="#f47230"/><circle cx="16" cy="23.5" r="3.3" fill="#0aac23"/><circle cx="16" cy="17" r="2.3" fill="#ffffff"/></svg><span>BioGazeFormer</span></a>
+<nav class="topnav" aria-label="Main"><a href="getting-started.html">Get started</a><a href="preprocessing.html">Preprocessing</a><a href="model.html">Model</a><a href="live-experiment.html" aria-current="page">Live experiment</a><a href="robot-tasks.html">Robot tasks</a></nav>
+<div class="topbar-tools">
+<div class="search" role="search"><span class="search-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span><input class="search-input" type="text" placeholder="Search the docs" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><span class="search-key" aria-hidden="true">/</span><div class="search-results" role="listbox" aria-label="Search results"></div></div>
+<button class="icon-btn search-btn" type="button" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+<button class="icon-btn theme-btn" type="button" aria-label="Switch theme"><span class="sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span></button>
+<a class="icon-btn github-btn" href="https://github.com/Tipusultan199/BioGazeFormer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/></svg><span class="label">GitHub</span></a>
+</div>
+</div>
+</header>
+<div class="scrim"></div><div class="drawer" id="drawer"><div class="drawer-head"><a class="brand" href="index.html"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="8" fill="#0c1424"/><path d="M9.5 10.5 16 17M22.5 10.5 16 17M16 23.5V17" stroke="#ffffff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/><circle cx="9.5" cy="10.5" r="3.3" fill="#338ced"/><circle cx="22.5" cy="10.5" r="3.3" fill="#f47230"/><circle cx="16" cy="23.5" r="3.3" fill="#0aac23"/><circle cx="16" cy="17" r="2.3" fill="#ffffff"/></svg><span>BioGazeFormer</span></a><button class="icon-btn drawer-close" type="button" aria-label="Close the menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="sidebar"><nav aria-label="Documentation pages"><p class="sidebar-title">Documentation</p><ul><li><a href="index.html"><span class="n"></span>Home</a></li><li><a href="getting-started.html"><span class="n"></span>Get started</a></li><li><a href="preprocessing.html"><span class="n">01</span>Preprocessing</a></li><li><a href="model.html"><span class="n">02</span>Model</a></li><li><a href="live-experiment.html" aria-current="page"><span class="n">03</span>Live experiment</a><ul class="toc"><li><a href="#contents">Contents</a></li><li><a href="#requirements">Requirements</a></li><li><a href="#installation">Installation</a></li><li><a href="#one-time-device-setup">One-time device setup</a></li><li><a href="#part-1-recording-the-robots-tasks">Part 1: recording the robot&#x27;s tasks</a></li><li><a href="#part-2-running-the-experiment">Part 2: running the experiment</a></li><li><a href="#the-papers-live-tables">The paper&#x27;s live tables</a></li><li><a href="#simulation-mode">Simulation mode</a></li><li><a href="#operating-notes">Operating notes</a></li><li><a href="#participant-data">Participant data</a></li></ul></li><li><a href="robot-tasks.html"><span class="n">04</span>Robot tasks</a></li></ul><div class="sidebar-links"><ul><li><a href="https://github.com/Tipusultan199/BioGazeFormer"><span class="n"></span>Repository on GitHub</a></li><li><a href="https://tipusultan199.github.io/projects/information-fusion.html"><span class="n"></span>Project page and video</a></li></ul></div></nav></div></div>
+<main id="main"><div class="container doc-layout"><aside class="sidebar"><nav aria-label="Documentation pages"><p class="sidebar-title">Documentation</p><ul><li><a href="index.html"><span class="n"></span>Home</a></li><li><a href="getting-started.html"><span class="n"></span>Get started</a></li><li><a href="preprocessing.html"><span class="n">01</span>Preprocessing</a></li><li><a href="model.html"><span class="n">02</span>Model</a></li><li><a href="live-experiment.html" aria-current="page"><span class="n">03</span>Live experiment</a><ul class="toc"><li><a href="#contents">Contents</a></li><li><a href="#requirements">Requirements</a></li><li><a href="#installation">Installation</a></li><li><a href="#one-time-device-setup">One-time device setup</a></li><li><a href="#part-1-recording-the-robots-tasks">Part 1: recording the robot&#x27;s tasks</a></li><li><a href="#part-2-running-the-experiment">Part 2: running the experiment</a></li><li><a href="#the-papers-live-tables">The paper&#x27;s live tables</a></li><li><a href="#simulation-mode">Simulation mode</a></li><li><a href="#operating-notes">Operating notes</a></li><li><a href="#participant-data">Participant data</a></li></ul></li><li><a href="robot-tasks.html"><span class="n">04</span>Robot tasks</a></li></ul><div class="sidebar-links"><ul><li><a href="https://github.com/Tipusultan199/BioGazeFormer"><span class="n"></span>Repository on GitHub</a></li><li><a href="https://tipusultan199.github.io/projects/information-fusion.html"><span class="n"></span>Project page and video</a></li></ul></div></nav></aside><article class="doc"><div class="doc-head"><p class="eyebrow">03 · Live experiment</p><h1>Live experiment</h1></div><p class="lead">The closed-loop experiment. A participant wears EEG, EMG and eye-tracking sensors; every 0.248 s the
+decoder estimates which of five tasks the participant intends, or rest, and whether an uncertain estimate comes from
+a failing sensor or from unclear intent. A Kinova Gen3 arm follows a cause-aware rule.</p><div class="doc-actions"><a class="btn btn-outline" href="https://github.com/Tipusultan199/BioGazeFormer/tree/main/03_LiveExperiment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/></svg> 03_LiveExperiment on GitHub</a></div>
+
+<div class="decision">
+  <div class="card"><span class="badge badge-stop">STOP</span><div class="when">A sensor is failing</div><div class="then">The arm stops; the operator sees which sensor to check.</div></div>
+  <div class="card"><span class="badge badge-hold">HOLD</span><div class="when">Intent unclear or changing</div><div class="then">The arm waits for the participant.</div></div>
+  <div class="card"><span class="badge badge-act">ACT</span><div class="when">Intent clear for 3 windows in a row (0.75 s)</div><div class="then">The arm performs the task, then returns Home.</div></div>
+</div>
+
+<p>The folder also contains the tools that recorded the arm's five tasks (<a href="robot-tasks.html">Robot tasks</a>) and the code
+of the paper's live tables. It includes the three trained fold models that the live system used, trained with the
+<a href="model.html">model code</a>, so the live system runs directly from this folder.</p>
+<h2 id="contents">Contents<a class="heading-anchor" href="#contents" aria-label="Link to this section">#</a></h2>
+<pre><code class="language-text">setup_env.ps1          .venv: decoder, session, trials, dashboard, analysis
+requirements.txt       the packages of .venv
+setup_robot_env.ps1    .venv_robot: the arm programs (Kinova's API uses protobuf 3)
+experiment/            all programs; run them from this folder
+  preflight.py         read-only checks before a session
+  live_session.py      window 2: sensors and live decoder for a whole session
+  dashboard.py         window 3: live view in the browser (dashboard.html)
+  run_trial.py         window 4: runs the trials one by one
+  robot_server.py      window 1: the arm during the experiment
+  robot_teach.py       record, replay and test the arm's tasks; set and go to Home
+  robot_import.py      build a task from key poses (ROS 2 Kortex joint YAML files)
+  kinova_arm.py        the arm: connection, trajectory checks, replay
+  robot_tasks/         the five recorded tasks and the Home pose of the study
+  robot_edit/          tools that refine a recorded task with the arm's own kinematics
+  realtime_*.py, v4_decoder.py, decision.py, run_preprocessing.py, policies.py,
+  robot.py, neon_recording.py, run_experiment.py
+                       the decoder, the stream readers, the robot rules, the protocol
+  live_analysis.py     the analysis of recorded sessions (definitions in its docstring)
+  paper_tables.py      the paper's live decoding and robot tables from a folder of sessions
+  make_run_sheets.py   printable run sheet (trial order, cues, faults) per participant
+  neon_gaze_video.py   the phone's scene video with the gaze circle, cut per trial
+  place_window.py      places the NIC2 window on one side of the screen
+model/                 BioGazeFormer code (a copy of 02_Model, so this folder runs on its own)
+  weights/             3 fold models (folds 1-3, seed 42), their normalization statistics
+                       and the channel schema (EEG 8, EMG 4, eye tracking 33)
+preprocessing/
+  notebooks/           Phase 1A, 1B, 4 and 5 notebooks (the same files as in 01_Preprocessing)
+</code></pre>
+<p>A session writes everything to <code>Live/</code> next to <code>experiment/</code>, created on first use.</p>
+<h2 id="requirements">Requirements<a class="heading-anchor" href="#requirements" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>PC:</strong> Windows 10 or 11 (spoken cues use Windows speech), Python 3.12 from python.org with the <code>py</code> launcher,
+speakers, and two network connections: one to the eye tracker's phone (Wi-Fi or LAN) and a second Ethernet port for
+the arm. The decoder runs on the CPU, about 8 ms per window per model.</li>
+<li><strong>Robot arm:</strong> Kinova Gen3 with a gripper (the study used the 6-DOF arm).</li>
+<li><strong>Eye tracker:</strong> Pupil Labs Neon with the Neon Companion app on its phone, on the same network as the PC.</li>
+<li><strong>EMG and EEG through iMotions</strong> with Event Forwarding. The decoder reads <code>Biosignalsplux</code> (EMG, 4 channels) and
+<code>Lab Streaming Layer/EEG</code> (8 channels; the study streamed a Neuroelectrics headset from NIC2 over LSL). For other
+devices, adapt <code>parse_imotions_line</code> in <code>experiment/realtime_streams.py</code>.</li>
+</ul>
+<h2 id="installation">Installation<a class="heading-anchor" href="#installation" aria-label="Link to this section">#</a></h2>
+<p>In PowerShell, in the <code>03_LiveExperiment</code> folder:</p>
+<pre><code class="language-powershell">powershell -ExecutionPolicy Bypass -File setup_env.ps1
+powershell -ExecutionPolicy Bypass -File setup_robot_env.ps1
+cd experiment
+<span class="tok-c"># lists the five recorded tasks (offline)</span>
+..\.venv_robot\Scripts\python.exe robot_teach.py list
+<span class="tok-c"># check 2 reports OK when the decoder loads</span>
+..\.venv\Scripts\python.exe preflight.py --name Test
+</code></pre>
+<p>Before the devices are connected, preflight marks NIC2, the arm, the phone and iMotions as CHECK; check 2, the
+decoder, reports OK.</p>
+<h2 id="one-time-device-setup">One-time device setup<a class="heading-anchor" href="#one-time-device-setup" aria-label="Link to this section">#</a></h2>
+<ol>
+<li><strong>Arm network.</strong> Plug the arm into the second Ethernet port and give that port the fixed address <code>192.168.1.11</code>,
+mask <code>255.255.255.0</code>. The arm is <code>192.168.1.10</code> (another address: <code>--ip</code> or the <code>KINOVA_IP</code> environment variable).</li>
+<li><strong>iMotions.</strong> Connect the EMG (Biosignalsplux) and the EEG (LSL). In Global Settings &gt; API, switch Event Forwarding
+on: TCP, port 8088, &quot;Outside slideshow&quot;.</li>
+<li><strong>Eye tracker.</strong> Open the Companion app with the glasses plugged in and read the phone's IP address in the app.</li>
+<li><strong>EEG software.</strong> Keep exactly one copy of NIC2 open, with its LSL outlet on.</li>
+</ol>
+<h2 id="part-1-recording-the-robots-tasks">Part 1: recording the robot's tasks<a class="heading-anchor" href="#part-1-recording-the-robots-tasks" aria-label="Link to this section">#</a></h2>
+<p>From <code>experiment\</code>, with the emergency stop in hand whenever the arm moves (Ctrl+C stops the arm):</p>
+<pre><code class="language-powershell"><span class="tok-c"># read-only: joints, gripper, state</span>
+..\.venv_robot\Scripts\python.exe robot_teach.py status
+<span class="tok-c"># save the current pose as Home</span>
+..\.venv_robot\Scripts\python.exe robot_teach.py sethome
+<span class="tok-c"># send the arm Home (asks first)</span>
+..\.venv_robot\Scripts\python.exe robot_teach.py home
+<span class="tok-c"># record a task by hand guiding</span>
+..\.venv_robot\Scripts\python.exe robot_teach.py record Clock
+<span class="tok-c"># replay at half speed, then Home</span>
+..\.venv_robot\Scripts\python.exe robot_teach.py play Clock --speed 0.5
+</code></pre>
+<p>Recording starts at Home. While recording, <code>c</code> / <code>o</code> close / open the gripper by 1 % (<code>C</code> / <code>O</code>: 10 %), Enter saves
+and <code>x</code> discards. Each task is saved as <code>robot_tasks/&lt;Task&gt;.json</code> (and <code>.csv</code>); the take it replaces moves to
+<code>robot_tasks/old/</code>. Two further ways build or refine a task:</p>
+<ul>
+<li><code>robot_import.py &lt;folder&gt; Wave</code> builds a task from ROS 2 Kortex joint-waypoint YAML files (the study's Wave task,
+from <code>robot_tasks/sources/Task5_wave/</code>, with <code>--aim -13.01</code>).</li>
+<li><code>robot_edit\</code> holds four refinement tools. Run them from that folder with
+<code>..\..\.venv_robot\Scripts\python.exe -I &lt;tool&gt; ...</code>; each tool runs as a dry run, and <code>--save</code> writes the result:
+<code>lower_grasp.py Clock 0.0254</code> lowers the grasp, <code>level_gripper.py Bottle</code> keeps the fingers level,
+<code>carry_level.py Plant</code> carries the object at its pick-up height, and <code>fan_press.py Fan --down 0.0508 --lift 0.0254</code>
+makes a clean double press.</li>
+</ul>
+<p>Bottle and Plant move their object: place it back on its spot before each replay and each trial. The five tasks of
+the study, with their file formats and portable copies, are on the <a href="robot-tasks.html">Robot tasks</a> page.</p>
+<h2 id="part-2-running-the-experiment">Part 2: running the experiment<a class="heading-anchor" href="#part-2-running-the-experiment" aria-label="Link to this section">#</a></h2>
+<h3 id="protocol">Protocol<a class="heading-anchor" href="#protocol" aria-label="Link to this section">#</a></h3>
+<p>Each participant completes two parts, each with its own trial plan:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>Part</th>
+  <th>Sensors</th>
+  <th>Trials</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>1, <code>--sensors all --practice</code></td>
+  <td>EEG + EMG + eye tracking</td>
+  <td>8 practice + 33: A 13, B 11, C 6, D 3</td>
+</tr>
+<tr>
+  <td>2, <code>--sensors noEEG</code></td>
+  <td>EMG + eye tracking (EEG decoded as absent)</td>
+  <td>22: A 12, B 6, C 2, D 2</td>
+</tr>
+</tbody>
+</table></div>
+<p>Blocks: A clear intent (each task twice, and rest), B changing intent (deliberation between objects, change of mind),
+C sensor fault, D sensor fault and changing intent. The plan is drawn from the participant's name, in random order
+within each block, so the same name always gives the same plan and a stopped part resumes where it stopped.
+<code>make_run_sheets.py P01</code> writes a printable sheet of the plan for the operator, kept out of the participant's view.</p>
+<p>The participant hears every cue: &quot;Look around&quot;, then a task name (perform it at once until two low beeps), &quot;Rest&quot;,
+&quot;Look between A and B&quot; (until one task name is announced), or &quot;Switch to X&quot;. In fault trials, the operator disturbs
+one sensor when the screen shows APPLY FAULT and presses Enter (lifting one EMG electrode, lifting the EEG cap, or
+pushing the glasses up onto the forehead), and restores it at REMOVE FAULT. The arm follows the cause-aware rule; the
+analysis replays the paper's two other policies (confidence only, always act) on the same recorded windows.</p>
+<h3 id="before-the-participant-arrives">Before the participant arrives<a class="heading-anchor" href="#before-the-participant-arrives" aria-label="Link to this section">#</a></h3>
+<p>Switch on the arm, the speakers, the EMG, iMotions and, for part 1, NIC2; open the Companion app. Then, from
+<code>experiment\</code>:</p>
+<pre><code class="language-powershell"><span class="tok-c"># part 1</span>
+..\.venv\Scripts\python.exe preflight.py --phone &lt;PHONE_IP&gt; --name P01
+<span class="tok-c"># part 2</span>
+..\.venv\Scripts\python.exe preflight.py --phone &lt;PHONE_IP&gt; --name P01 --part noEEG
+</code></pre>
+<h3 id="the-four-windows">The four windows<a class="heading-anchor" href="#the-four-windows" aria-label="Link to this section">#</a></h3>
+<p>Open four PowerShell windows in <code>experiment\</code> and start them in this order, each once the previous one is ready:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>Window</th>
+  <th>Command</th>
+  <th>Ready when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>1 arm</td>
+  <td><code class="wrap">..\.venv_robot\Scripts\python.exe robot_server.py</code></td>
+  <td><code class="wrap">waiting for run_experiment.py on 127.0.0.1:9999</code></td>
+</tr>
+<tr>
+  <td>2 session</td>
+  <td><code class="wrap">..\.venv\Scripts\python.exe live_session.py --name P01 --sensors all --phone &lt;PHONE_IP&gt; --practice</code></td>
+  <td><code>READY</code></td>
+</tr>
+<tr>
+  <td>3 dashboard</td>
+  <td><code class="wrap">..\.venv\Scripts\python.exe dashboard.py</code></td>
+  <td>http://localhost:8770 opens</td>
+</tr>
+<tr>
+  <td>4 trials</td>
+  <td><code class="wrap">..\.venv\Scripts\python.exe run_trial.py --loop</code></td>
+  <td>the first trial card</td>
+</tr>
+</tbody>
+</table></div>
+<p>For part 2, use <code>--sensors noEEG</code> in window 2, without <code>--practice</code>. Window 4 shows a card for each trial; press Enter
+when the participant is at rest and the arm is Home. After each trial, Enter keeps it, <code>r</code> repeats it (the analysis
+counts the last attempt) and <code>q</code> stops. After the last trial, press <strong>q in window 2</strong> and wait for the analysis
+(1-2 min); then press Ctrl+C in windows 1 and 3.</p>
+<h3 id="session-outputs">Session outputs<a class="heading-anchor" href="#session-outputs" aria-label="Link to this section">#</a></h3>
+<pre><code class="language-text">Live/subjects/&lt;name&gt;/              plan.csv, progress.csv (every attempt), subject.json
+Live/sessions/&lt;date&gt;_live_&lt;name&gt;/  events.csv (trial starts, cues, faults, arm actions),
+                                   windows.csv (every decoder window), trials.csv,
+                                   raw/ (all streams), session.json
+Live/analysis/                     written at the end of each session by live_analysis.py
+</code></pre>
+<p>Corrections to a recording go into <code>corrections.csv</code> in the session folder (format in <code>live_analysis.py</code>); the
+recorded files stay unchanged.</p>
+<h2 id="the-papers-live-tables">The paper's live tables<a class="heading-anchor" href="#the-papers-live-tables" aria-label="Link to this section">#</a></h2>
+<pre><code class="language-powershell">..\.venv\Scripts\python.exe paper_tables.py `
+    --sessions &lt;folder with the session folders&gt; --out &lt;output folder&gt;
+</code></pre>
+<p><code>--sessions</code> is <code>..\Live\sessions</code>, or the recordings of the paper (<code>BioGazeFormer_LiveData</code>). For each part (all
+three sensors; without EEG), the script writes the live decoding table (one row per participant) to
+<code>table14_&lt;part&gt;.csv</code> and the robot table (the three policies) to <code>table15_&lt;part&gt;.csv</code>, both tables to <code>tables.md</code>,
+their LaTeX rows to <code>tables_rows.tex</code>, and the analysis to <code>analysis/</code>. It applies the paper's rules: the last attempt
+of each trial counts, practice trials count with the block of their type, an execution of the cued task counts as
+correct at any time, and rates per minute count from each trial's start until the arm is back Home. A session folder
+needs <code>raw/</code> or <code>emg_onsets.csv</code> (the movement onsets, saved from <code>raw/</code> with
+<code>live_analysis.py --session &lt;folder&gt; --write-onsets</code>).</p>
+<h2 id="simulation-mode">Simulation mode<a class="heading-anchor" href="#simulation-mode" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><code>..\.venv_robot\Scripts\python.exe robot_server.py --fake</code> answers like the arm; <code>--robot sim</code> in window 2
+simulates the arm inside the session.</li>
+<li><code>..\.venv\Scripts\python.exe live_session.py --name Rehearsal --simulate ..\Live\sessions\&lt;session&gt; --robot sim</code>
+streams a recorded session's <code>raw/</code> folder into the decoder in real time; run <code>run_trial.py --loop</code> against it.</li>
+</ul>
+<h2 id="operating-notes">Operating notes<a class="heading-anchor" href="#operating-notes" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>Message or observation</th>
+  <th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Every task returns <code class="wrap">INVALID_JOINT_POSITION (joint 5 ...)</code></td>
+  <td>The arm is away from Home (moved by hand past a joint limit): run <code>robot_teach.py home</code>.</td>
+</tr>
+<tr>
+  <td>ET <code>NO DATA</code> and health <code>glasses not worn</code></td>
+  <td>The status clears once the participant wears the glasses.</td>
+</tr>
+<tr>
+  <td><code>glasses IMU stopped</code> or IMU rate 0/s</td>
+  <td>Unplug the glasses from the phone for 5 s and plug them back in.</td>
+</tr>
+<tr>
+  <td><code class="wrap">EMG saturated (electrodes off skin?)</code></td>
+  <td>Normal before the electrodes are attached; afterwards, check the ground electrode first.</td>
+</tr>
+<tr>
+  <td>EEG missing or flat</td>
+  <td>Keep exactly one NIC2 open; after a NIC2 restart, switch the LSL EEG sensor in iMotions off and on.</td>
+</tr>
+<tr>
+  <td><code class="wrap">robot_server.py is not running on 127.0.0.1:9999</code></td>
+  <td>Start window 1 before window 2, or use <code>--robot sim</code>.</td>
+</tr>
+<tr>
+  <td>The arm is silent at 192.168.1.10</td>
+  <td>Allow about a minute after power-on; check 192.168.1.11 on the second port.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="participant-data">Participant data<a class="heading-anchor" href="#participant-data" aria-label="Link to this section">#</a></h2>
+<p><code>Live/</code> holds the participants' recordings, plans and analyses and stays on the experiment PC: <code>.gitignore</code> keeps it
+out of the repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="model.html"><small>Previous</small><strong>Model</strong></a><a class="next" href="robot-tasks.html"><small>Next</small><strong>Robot tasks</strong></a></nav></article></div></main>
+<footer class="site-footer">
+<div class="container">
+<div class="footer-grid">
+<div><a class="brand" href="index.html"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="8" fill="#0c1424"/><path d="M9.5 10.5 16 17M22.5 10.5 16 17M16 23.5V17" stroke="#ffffff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/><circle cx="9.5" cy="10.5" r="3.3" fill="#338ced"/><circle cx="22.5" cy="10.5" r="3.3" fill="#f47230"/><circle cx="16" cy="23.5" r="3.3" fill="#0aac23"/><circle cx="16" cy="17" r="2.3" fill="#ffffff"/></svg><span>BioGazeFormer</span></a>
+<p>Reliability-supervised evidential fusion of EEG, EMG and eye tracking for human&ndash;robot interaction.
+MechaRithm Lab, Saint Louis University.</p></div>
+<div><h4>Documentation</h4><ul><li><a href="getting-started.html">Get started</a></li><li><a href="preprocessing.html">Preprocessing</a></li><li><a href="model.html">Model</a></li><li><a href="live-experiment.html">Live experiment</a></li><li><a href="robot-tasks.html">Robot tasks</a></li></ul></div>
+<div><h4>Project</h4><ul><li><a href="https://github.com/Tipusultan199/BioGazeFormer">Code on GitHub</a></li><li><a href="https://tipusultan199.github.io/projects/information-fusion.html">Project page and video</a></li>
+<li><a href="index.html#citation">Cite</a></li><li><a href="https://github.com/Tipusultan199/BioGazeFormer/blob/main/LICENSE">MIT License</a></li></ul></div>
+</div>
+<div class="footer-bottom"><span>&copy; 2026 the authors &middot; Code released under the MIT License</span>
+<span>Contact: Tipu Sultan (<a href="mailto:tipu.sultan@slu.edu">tipu.sultan@slu.edu</a>) and Madi Babaiasl
+(<a href="mailto:madi.babaiasl@slu.edu">madi.babaiasl@slu.edu</a>)</span></div>
+</div>
+</footer>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+
+</body>
+</html>

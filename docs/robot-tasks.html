@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot tasks · BioGazeFormer</title>
+<meta name="description" content="The five tasks of the Kinova Gen3 arm: joint trajectories, gripper commands and tool poses, with an interactive viewer.">
+<link rel="canonical" href="https://tipusultan199.github.io/BioGazeFormer/robot-tasks.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Robot tasks · BioGazeFormer">
+<meta property="og:description" content="The five tasks of the Kinova Gen3 arm: joint trajectories, gripper commands and tool poses, with an interactive viewer.">
+<meta property="og:url" content="https://tipusultan199.github.io/BioGazeFormer/robot-tasks.html">
+<meta name="theme-color" content="#0c1424">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' aria-hidden='true' focusable='false'%3E%3Crect x='1' y='1' width='30' height='30' rx='8' fill='%230c1424'/%3E%3Cpath d='M9.5 10.5 16 17M22.5 10.5 16 17M16 23.5V17' stroke='%23ffffff' stroke-opacity='.55' stroke-width='1.6' stroke-linecap='round'/%3E%3Ccircle cx='9.5' cy='10.5' r='3.3' fill='%23338ced'/%3E%3Ccircle cx='22.5' cy='10.5' r='3.3' fill='%23f47230'/%3E%3Ccircle cx='16' cy='23.5' r='3.3' fill='%230aac23'/%3E%3Ccircle cx='16' cy='17' r='2.3' fill='%23ffffff'/%3E%3C/svg%3E">
+<script>(function(){try{var t=localStorage.getItem("bgf-theme");if(t==="light"||t==="dark"){document.documentElement.setAttribute("data-theme",t);}}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body class="page-robot-tasks">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+<div class="container topbar-inner">
+<button class="icon-btn menu-btn" type="button" aria-label="Open the menu" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<a class="brand" href="index.html"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="8" fill="#0c1424"/><path d="M9.5 10.5 16 17M22.5 10.5 16 17M16 23.5V17" stroke="#ffffff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/><circle cx="9.5" cy="10.5" r="3.3" fill="#338ced"/><circle cx="22.5" cy="10.5" r="3.3" fill="#f47230"/><circle cx="16" cy="23.5" r="3.3" fill="#0aac23"/><circle cx="16" cy="17" r="2.3" fill="#ffffff"/></svg><span>BioGazeFormer</span></a>
+<nav class="topnav" aria-label="Main"><a href="getting-started.html">Get started</a><a href="preprocessing.html">Preprocessing</a><a href="model.html">Model</a><a href="live-experiment.html">Live experiment</a><a href="robot-tasks.html" aria-current="page">Robot tasks</a></nav>
+<div class="topbar-tools">
+<div class="search" role="search"><span class="search-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span><input class="search-input" type="text" placeholder="Search the docs" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><span class="search-key" aria-hidden="true">/</span><div class="search-results" role="listbox" aria-label="Search results"></div></div>
+<button class="icon-btn search-btn" type="button" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+<button class="icon-btn theme-btn" type="button" aria-label="Switch theme"><span class="sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span></button>
+<a class="icon-btn github-btn" href="https://github.com/Tipusultan199/BioGazeFormer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/></svg><span class="label">GitHub</span></a>
+</div>
+</div>
+</header>
+<div class="scrim"></div><div class="drawer" id="drawer"><div class="drawer-head"><a class="brand" href="index.html"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="8" fill="#0c1424"/><path d="M9.5 10.5 16 17M22.5 10.5 16 17M16 23.5V17" stroke="#ffffff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/><circle cx="9.5" cy="10.5" r="3.3" fill="#338ced"/><circle cx="22.5" cy="10.5" r="3.3" fill="#f47230"/><circle cx="16" cy="23.5" r="3.3" fill="#0aac23"/><circle cx="16" cy="17" r="2.3" fill="#ffffff"/></svg><span>BioGazeFormer</span></a><button class="icon-btn drawer-close" type="button" aria-label="Close the menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="sidebar"><nav aria-label="Documentation pages"><p class="sidebar-title">Documentation</p><ul><li><a href="index.html"><span class="n"></span>Home</a></li><li><a href="getting-started.html"><span class="n"></span>Get started</a></li><li><a href="preprocessing.html"><span class="n">01</span>Preprocessing</a></li><li><a href="model.html"><span class="n">02</span>Model</a></li><li><a href="live-experiment.html"><span class="n">03</span>Live experiment</a></li><li><a href="robot-tasks.html" aria-current="page"><span class="n">04</span>Robot tasks</a><ul class="toc"><li><a href="#the-five-tasks">The five tasks</a></li><li><a href="#files">Files</a></li><li><a href="#study-files">Study files</a></li><li><a href="#portable-files">Portable files</a></li><li><a href="#use-the-tasks">Use the tasks</a></li><li><a href="#how-the-tasks-were-made">How the tasks were made</a></li><li><a href="#license-and-citation">License and citation</a></li></ul></li></ul><div class="sidebar-links"><ul><li><a href="https://github.com/Tipusultan199/BioGazeFormer"><span class="n"></span>Repository on GitHub</a></li><li><a href="https://tipusultan199.github.io/projects/information-fusion.html"><span class="n"></span>Project page and video</a></li></ul></div></nav></div></div>
+<main id="main"><div class="container doc-layout"><aside class="sidebar"><nav aria-label="Documentation pages"><p class="sidebar-title">Documentation</p><ul><li><a href="index.html"><span class="n"></span>Home</a></li><li><a href="getting-started.html"><span class="n"></span>Get started</a></li><li><a href="preprocessing.html"><span class="n">01</span>Preprocessing</a></li><li><a href="model.html"><span class="n">02</span>Model</a></li><li><a href="live-experiment.html"><span class="n">03</span>Live experiment</a></li><li><a href="robot-tasks.html" aria-current="page"><span class="n">04</span>Robot tasks</a><ul class="toc"><li><a href="#the-five-tasks">The five tasks</a></li><li><a href="#files">Files</a></li><li><a href="#study-files">Study files</a></li><li><a href="#portable-files">Portable files</a></li><li><a href="#use-the-tasks">Use the tasks</a></li><li><a href="#how-the-tasks-were-made">How the tasks were made</a></li><li><a href="#license-and-citation">License and citation</a></li></ul></li></ul><div class="sidebar-links"><ul><li><a href="https://github.com/Tipusultan199/BioGazeFormer"><span class="n"></span>Repository on GitHub</a></li><li><a href="https://tipusultan199.github.io/projects/information-fusion.html"><span class="n"></span>Project page and video</a></li></ul></div></nav></aside><article class="doc"><div class="doc-head"><p class="eyebrow">04 · Robot tasks</p><h1>Robot tasks</h1></div><p class="lead">The five tasks that the Kinova Gen3 arm performed in the closed-loop study. Each task is a fixed joint
+trajectory with its gripper commands, recorded on the study's arm and replayed whenever the decoder selected that
+task. The files replay directly on a Kinova Gen3, and the portable copies in radians serve other robots, simulators
+and motion analyses.</p><div class="doc-actions"><a class="btn btn-outline" href="https://github.com/Tipusultan199/BioGazeFormer/tree/main/04_RobotTasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/></svg> 04_RobotTasks on GitHub</a></div>
+
+<section class="explorer" id="explorer" aria-label="Robot task explorer">
+<div class="segmented" role="tablist" aria-label="Robot task"><button type="button" role="tab" id="tab-clock" data-task="Clock" aria-controls="explorer-panel" aria-selected="true" tabindex="0">Clock</button><button type="button" role="tab" id="tab-bottle" data-task="Bottle" aria-controls="explorer-panel" aria-selected="false" tabindex="-1">Bottle</button><button type="button" role="tab" id="tab-fan" data-task="Fan" aria-controls="explorer-panel" aria-selected="false" tabindex="-1">Fan</button><button type="button" role="tab" id="tab-plant" data-task="Plant" aria-controls="explorer-panel" aria-selected="false" tabindex="-1">Plant</button><button type="button" role="tab" id="tab-wave" data-task="Wave" aria-controls="explorer-panel" aria-selected="false" tabindex="-1">Wave</button></div>
+<div role="tabpanel" id="explorer-panel" aria-labelledby="tab-clock">
+<div class="explorer-top">
+<div class="card task-card"><noscript><p>Turn on JavaScript to explore the tasks interactively; the tables below
+describe every task.</p></noscript></div>
+<div class="viz-card">
+<div class="viz-head"><div><span class="viz-title">Tool path</span> <span class="viz-sub">arm base frame, drag to rotate</span></div>
+<div class="viz-tools" role="group" aria-label="View"><button type="button" data-view="3d" aria-pressed="true">3D</button><button type="button" data-view="top" aria-pressed="false">Top</button><button type="button" data-view="side" aria-pressed="false">Side</button></div></div>
+<div class="space-wrap"><canvas class="space-canvas" tabindex="0" role="img" aria-label="Tool path"></canvas><div class="space-note"></div></div>
+<div class="space-legend"><span><span class="key-line" style="border-color:var(--s1)"></span>selected task</span><span><span class="key-line" style="border-color:var(--path-muted)"></span>other tasks</span><span><span class="key-dot" style="background:var(--s1)"></span>gripper closes</span><span><span class="key-dot" style="background:var(--surface);box-shadow:0 0 0 2px var(--s1)"></span>gripper opens</span></div>
+</div>
+</div>
+<div class="viz-card chart-card">
+<div class="viz-head"><div><span class="viz-title">Joint angles</span> <span class="viz-sub">degrees, wrapped to ±180°; hover, or focus the chart and use the arrow keys</span></div></div>
+<div class="legend" role="group" aria-label="Show or hide joints"><button type="button" data-joint="0" aria-pressed="true"><span class="key-line" style="border-color:var(--s1)"></span>J1</button><button type="button" data-joint="1" aria-pressed="true"><span class="key-line" style="border-color:var(--s2)"></span>J2</button><button type="button" data-joint="2" aria-pressed="true"><span class="key-line" style="border-color:var(--s3)"></span>J3</button><button type="button" data-joint="3" aria-pressed="true"><span class="key-line" style="border-color:var(--s4)"></span>J4</button><button type="button" data-joint="4" aria-pressed="true"><span class="key-line" style="border-color:var(--s5)"></span>J5</button><button type="button" data-joint="5" aria-pressed="true"><span class="key-line" style="border-color:var(--s6)"></span>J6</button><span class="hint">select to show or hide</span></div>
+<div class="chart" id="chart-joints" tabindex="0" aria-label="Joint angle chart; the arrow keys move the cursor"></div>
+<div class="chart-gap"></div>
+<div class="viz-head"><div><span class="viz-title">Gripper command</span> <span class="viz-sub">% closed</span></div></div>
+<div class="chart" id="chart-grip"></div>
+<div class="tooltip" id="chart-tip"></div>
+<div class="chart-foot"><div class="keys"><span><span class="key-dash"></span>gripper command</span><span><span class="key-dots"></span>full stop</span><span><span class="key-idle"></span>before and after the replayed part</span></div>
+<button type="button" class="table-toggle" aria-expanded="false">Show table</button></div>
+<div class="table-view" hidden></div>
+</div>
+</div>
+</section>
+
+<h2 id="the-five-tasks">The five tasks<a class="heading-anchor" href="#the-five-tasks" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>Task</th>
+  <th>What the arm does</th>
+  <th>Built by</th>
+  <th>Recording</th>
+  <th>Gripper commands</th>
+  <th>Execution in the study</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Clock</td>
+  <td>reaches the tabletop clock, closes the gripper on it, opens it and returns</td>
+  <td>hand guiding</td>
+  <td>27.5 s</td>
+  <td>close to 26 % at 15.0 s, open at 16.2 s</td>
+  <td>34.5 s (29)</td>
+</tr>
+<tr>
+  <td>Bottle</td>
+  <td>grasps the dropped bottle 0.20 m below the base level, lifts it and releases it 0.57 m away, with level fingers</td>
+  <td>gamepad</td>
+  <td>44.7 s</td>
+  <td>close to 30 % at 17.7 s, open at 32.0 s</td>
+  <td>59.1 s (42)</td>
+</tr>
+<tr>
+  <td>Fan</td>
+  <td>presses the fan's button twice with a closed gripper: fan on, a 3 s wait one inch above the button, fan off</td>
+  <td>gamepad</td>
+  <td>33.2 s</td>
+  <td>close to 99 % at 10.1 s</td>
+  <td>39.7 s (47)</td>
+</tr>
+<tr>
+  <td>Plant</td>
+  <td>picks up the plant pot, carries it 0.26 m sideways at its pick-up height and places it</td>
+  <td>gamepad</td>
+  <td>36.6 s</td>
+  <td>close to 31 % at 12.0 s, open at 23.6 s</td>
+  <td>29.7 s (93)</td>
+</tr>
+<tr>
+  <td>Wave</td>
+  <td>waves toward the objects through eight key poses, from Home back to Home</td>
+  <td>joint key poses</td>
+  <td>33.3 s</td>
+  <td>none</td>
+  <td>39.2 s (118)</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>Execution in the study</em> is the median time from the start command until the arm was back at Home, over every
+execution in the eight study sessions (number of executions in brackets). The arm's trajectory speed limit of 25° per
+second per joint sets the pace of the faster parts of a replay. Bottle and Plant move their object: place it back on
+its spot before each replay.</p>
+<h2 id="files">Files<a class="heading-anchor" href="#files" aria-label="Link to this section">#</a></h2>
+<pre><code class="language-text">04_RobotTasks/
+├── tasks/                       the study files, as the replay programs read them
+│   ├── &lt;Task&gt;.json, &lt;Task&gt;.csv  one recording per task (Clock, Bottle, Fan, Plant, Wave)
+│   ├── _home.json               the Home pose; every task starts there
+│   └── sources/Task5_wave/      the eight ROS 2 key-pose files behind Wave
+├── portable/                    the tasks in radians, with gripper commands and tool poses
+│   ├── &lt;Task&gt;_trajectory.csv    one row per sample
+│   ├── events.csv               replay start and end, gripper commands and full stops
+│   ├── tasks_summary.csv        one row per task
+│   └── home.csv                 the Home pose
+├── figures/robot_tasks.png      joint angles and gripper commands of the five tasks
+└── robot_tasks.py               summary and export (standard library); figure (matplotlib)
+</code></pre>
+<p>The files in <code>tasks/</code> are identical to <code>03_LiveExperiment/experiment/robot_tasks/</code>, the folder that the replay
+programs use. <a href="https://github.com/Tipusultan199/BioGazeFormer/tree/main/04_RobotTasks">Browse the folder on GitHub</a>.</p>
+<h2 id="study-files">Study files<a class="heading-anchor" href="#study-files" aria-label="Link to this section">#</a></h2>
+<p>Each <code>tasks/&lt;Task&gt;.json</code> holds one recording:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>Field</th>
+  <th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>t</code></td>
+  <td>time of each sample from the start of the recording (s); samples are about 25 ms apart (<code>rate_hz</code> holds the requested rate)</td>
+</tr>
+<tr>
+  <td><code>q</code></td>
+  <td>joint angles J1–J6 in degrees, as the arm reports them (0–360)</td>
+</tr>
+<tr>
+  <td><code>pose</code></td>
+  <td>tool pose in the arm's base frame: x, y, z (m) and θx, θy, θz (deg), with R = Rz(θz)·Ry(θy)·Rx(θx); Wave has none</td>
+</tr>
+<tr>
+  <td><code>gripper</code></td>
+  <td>measured gripper position during the recording (% closed)</td>
+</tr>
+<tr>
+  <td><code>gripper_current</code></td>
+  <td>gripper motor current during the recording (A)</td>
+</tr>
+<tr>
+  <td><code>gripper_start</code></td>
+  <td>gripper command at the start of a replay (0 open … 1 closed)</td>
+</tr>
+<tr>
+  <td><code>gripper_events</code></td>
+  <td>gripper commands of the replay, <code>{&quot;t&quot;: s, &quot;value&quot;: 0…1}</code></td>
+</tr>
+<tr>
+  <td><code>stops</code></td>
+  <td>full stops of the replay (s); an entry <code>{&quot;t&quot;: s, &quot;wait_s&quot;: s}</code> also waits there</td>
+</tr>
+<tr>
+  <td><code>edited</code></td>
+  <td>the refinements applied after the recording (<a href="#how-the-tasks-were-made">How the tasks were made</a>)</td>
+</tr>
+<tr>
+  <td><code>task</code>, <code>recorded</code>, <code>mode</code>, <code>arm</code>, <code>units</code></td>
+  <td>task name, recording time, how the task was built, the arm, units</td>
+</tr>
+<tr>
+  <td><code>source</code></td>
+  <td>Wave: its key-pose files and how they were combined</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>tasks/&lt;Task&gt;.csv</code> holds the same samples in columns: <code>t</code>, <code>q1_deg</code> … <code>q6_deg</code>, <code>gripper_pct</code>, <code>x_m</code>, <code>y_m</code>, <code>z_m</code>,
+<code>theta_x_deg</code>, <code>theta_y_deg</code>, <code>theta_z_deg</code>.</p>
+<p>A replay moves the gripper to <code>gripper_start</code>, brings the arm slowly to the first pose, and plays the recording from
+its first to its last movement as angular waypoints, with a gripper command or a full stop wherever the recording has
+one; the arm then returns Home. The <code>gripper</code> trace shows the recording itself, and <code>gripper_events</code> holds the
+commands after the refinements (Bottle, for example, closes to 30 % in a replay).</p>
+<h2 id="portable-files">Portable files<a class="heading-anchor" href="#portable-files" aria-label="Link to this section">#</a></h2>
+<p>Each <code>portable/&lt;Task&gt;_trajectory.csv</code> has one row per sample:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>Column</th>
+  <th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>t_s</code></td>
+  <td>time from the start of the recording (s)</td>
+</tr>
+<tr>
+  <td><code>q1_rad</code> … <code>q6_rad</code></td>
+  <td>joint angles in radians, wrapped to [−π, π): the joint positions of the ROS 2 Kortex driver (no joint crosses ±π in these tasks, so every column is continuous)</td>
+</tr>
+<tr>
+  <td><code>gripper_command</code></td>
+  <td>the gripper command in force (0 open … 1 closed)</td>
+</tr>
+<tr>
+  <td><code>gripper_measured</code></td>
+  <td>measured gripper position during the recording (0 … 1)</td>
+</tr>
+<tr>
+  <td><code>x_m</code>, <code>y_m</code>, <code>z_m</code></td>
+  <td>tool position in the arm's base frame (m), z pointing up</td>
+</tr>
+<tr>
+  <td><code>qx</code>, <code>qy</code>, <code>qz</code>, <code>qw</code></td>
+  <td>tool orientation as a unit quaternion, with signs continuous along the trajectory</td>
+</tr>
+</tbody>
+</table></div>
+<p>Wave was built from joint key poses, so its pose columns are empty. <code>events.csv</code> gives the time line of every task:
+<code>gripper_start</code>, <code>motion_start</code> (the first movement, where a replay starts), <code>gripper</code> (a command), <code>stop</code> (a full
+stop, with <code>wait_s</code>) and <code>motion_end</code>. <code>python robot_tasks.py export</code> rebuilds the folder from <code>tasks/</code>.</p>
+<p>The joints are numbered from the base (J1) to the wrist (J6); the ROS 2 Kortex description names them <code>joint_1</code> …
+<code>joint_6</code>. On the study's 6-DOF Gen3, J2, J3 and J5 have the position limits ±128.9°, ±147.8° and ±120.3°, and J1, J4
+and J6 turn without limit. Clock (J3, down to −148.7° at 23.4–23.9 s) and Bottle (J5, up to 120.4° at 21.9–23.2 s)
+pass these limits by less than 1°, as hand guiding and the gamepad allow. The files keep the recorded values; the
+replay programs hold such a joint 0.3° inside its limit (<code>kinova_arm.py</code>), and a replay on another robot or in a
+simulator can clamp it the same way.</p>
+<h2 id="use-the-tasks">Use the tasks<a class="heading-anchor" href="#use-the-tasks" aria-label="Link to this section">#</a></h2>
+<h3 id="in-python">In Python<a class="heading-anchor" href="#in-python" aria-label="Link to this section">#</a></h3>
+<pre><code class="language-python">from robot_tasks import load_task, trajectory, gripper_commands
+
+rec = load_task(&quot;Plant&quot;)
+rows = trajectory(rec)          <span class="tok-c"># one dict per sample, with the columns of the portable CSV</span>
+print(gripper_commands(rec))    <span class="tok-c"># [(0.025, 0.009), (12.006, 0.306), (23.602, 0.009)]</span>
+</code></pre>
+<p>The portable files load with any CSV reader, for example <code>pandas.read_csv(&quot;portable/Plant_trajectory.csv&quot;)</code>.</p>
+<pre><code class="language-bash"><span class="tok-c"># one line per task: length, replayed part, gripper commands, stops</span>
+python robot_tasks.py summary
+</code></pre>
+<h3 id="on-a-kinova-gen3">On a Kinova Gen3<a class="heading-anchor" href="#on-a-kinova-gen3" aria-label="Link to this section">#</a></h3>
+<p>The programs of the <a href="live-experiment.html#installation">live experiment</a> replay the tasks over Ethernet; its page
+covers the setup (<code>setup_robot_env.ps1</code> and the arm's network address). From <code>03_LiveExperiment\experiment</code>:</p>
+<pre><code class="language-powershell"><span class="tok-c"># the five tasks (offline)</span>
+..\.venv_robot\Scripts\python.exe robot_teach.py list
+<span class="tok-c"># move to the study's Home pose</span>
+..\.venv_robot\Scripts\python.exe robot_teach.py home
+<span class="tok-c"># replay at half speed, then Home</span>
+..\.venv_robot\Scripts\python.exe robot_teach.py play Clock --speed 0.5
+</code></pre>
+<p>The tasks reach the objects where the study placed them. Arrange the objects to match, and run each task once at half
+speed with the emergency stop in hand. <code>robot_teach.py sethome</code> saves a Home pose of your own, and
+<code>robot_teach.py record &lt;Task&gt;</code> records a new task.</p>
+<h3 id="on-other-robots-and-in-simulation">On other robots and in simulation<a class="heading-anchor" href="#on-other-robots-and-in-simulation" aria-label="Link to this section">#</a></h3>
+<ul>
+<li>Use <code>t_s</code> as the time line; a scale factor gives a slower or faster replay.</li>
+<li>Start each task at the Home pose (<code>portable/home.csv</code>, also the first row of every trajectory) and return there
+after the last row, as the study's arm did.</li>
+<li>Send the gripper commands at the times in <code>events.csv</code>, and come to rest at each <code>stop</code> for <code>wait_s</code> seconds.</li>
+<li>For a robot with another kinematic structure, the tool poses (<code>x_m</code> … <code>qw</code>) describe the motion in Cartesian space;
+Wave is defined in joint space.</li>
+</ul>
+<h2 id="how-the-tasks-were-made">How the tasks were made<a class="heading-anchor" href="#how-the-tasks-were-made" aria-label="Link to this section">#</a></h2>
+<p>Clock, Bottle, Fan and Plant were recorded on 19 October 2026 with <code>robot_teach.py</code>: Clock by hand guiding, the other
+three with a gamepad, each from the Home pose. The tools in <code>03_LiveExperiment/experiment/robot_edit</code> then refined
+them with the arm's own kinematics, and each file lists its changes under <code>edited</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>Task</th>
+  <th>Refinement</th>
+  <th>Tool</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Clock</td>
+  <td>grasp 2.54 cm lower, same orientation</td>
+  <td><code>lower_grasp.py</code></td>
+</tr>
+<tr>
+  <td>Bottle</td>
+  <td>grasp 2.54 cm lower; gripper closes to 30 %; fingers level from the grasp to the release</td>
+  <td><code>lower_grasp.py</code>, <code>level_gripper.py</code></td>
+</tr>
+<tr>
+  <td>Fan</td>
+  <td>a double press from the button position: down 2 in, up 1 in, a 3 s wait, down again, up 2 in, then the recorded way back</td>
+  <td><code>fan_press.py</code></td>
+</tr>
+<tr>
+  <td>Plant</td>
+  <td>carried in a straight line at the pick-up height (0.511 m) and released at that height</td>
+  <td><code>carry_level.py</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Wave (16 October 2026) combines the eight key poses of Task 5 of
+<a href="https://github.com/madibabaiasl/SafeIntentDetectionPaper/tree/main/kinova-joint-tasks-main/kinova_joint_data/Task5">SafeIntentDetectionPaper</a>
+(ROS 2 Kortex joint files, copied to <code>tasks/sources/Task5_wave/</code>). <code>robot_import.py</code> joined them into Home → poses →
+Home with minimum-jerk moves at a peak of 25° per second and a full stop at each pose, and turned the four waving
+poses toward the objects (joint 1 centered at −13.0°).</p>
+<h2 id="license-and-citation">License and citation<a class="heading-anchor" href="#license-and-citation" aria-label="Link to this section">#</a></h2>
+<p>The task files are part of the repository and released under its <a href="https://github.com/Tipusultan199/BioGazeFormer/blob/main/LICENSE">MIT License</a>. When you
+use them, please cite the paper (<a href="index.html#citation">BibTeX</a>) and, for Wave, the source repository above.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="live-experiment.html"><small>Previous</small><strong>Live experiment</strong></a></nav></article></div></main>
+<footer class="site-footer">
+<div class="container">
+<div class="footer-grid">
+<div><a class="brand" href="index.html"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="8" fill="#0c1424"/><path d="M9.5 10.5 16 17M22.5 10.5 16 17M16 23.5V17" stroke="#ffffff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/><circle cx="9.5" cy="10.5" r="3.3" fill="#338ced"/><circle cx="22.5" cy="10.5" r="3.3" fill="#f47230"/><circle cx="16" cy="23.5" r="3.3" fill="#0aac23"/><circle cx="16" cy="17" r="2.3" fill="#ffffff"/></svg><span>BioGazeFormer</span></a>
+<p>Reliability-supervised evidential fusion of EEG, EMG and eye tracking for human&ndash;robot interaction.
+MechaRithm Lab, Saint Louis University.</p></div>
+<div><h4>Documentation</h4><ul><li><a href="getting-started.html">Get started</a></li><li><a href="preprocessing.html">Preprocessing</a></li><li><a href="model.html">Model</a></li><li><a href="live-experiment.html">Live experiment</a></li><li><a href="robot-tasks.html">Robot tasks</a></li></ul></div>
+<div><h4>Project</h4><ul><li><a href="https://github.com/Tipusultan199/BioGazeFormer">Code on GitHub</a></li><li><a href="https://tipusultan199.github.io/projects/information-fusion.html">Project page and video</a></li>
+<li><a href="index.html#citation">Cite</a></li><li><a href="https://github.com/Tipusultan199/BioGazeFormer/blob/main/LICENSE">MIT License</a></li></ul></div>
+</div>
+<div class="footer-bottom"><span>&copy; 2026 the authors &middot; Code released under the MIT License</span>
+<span>Contact: Tipu Sultan (<a href="mailto:tipu.sultan@slu.edu">tipu.sultan@slu.edu</a>) and Madi Babaiasl
+(<a href="mailto:madi.babaiasl@slu.edu">madi.babaiasl@slu.edu</a>)</span></div>
+</div>
+</footer>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/robot-data.js"></script><script src="assets/robot.js"></script>
+</body>
+</html>

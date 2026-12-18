@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get started · BioGazeFormer</title>
+<meta name="description" content="Install the BioGazeFormer code, reproduce the tables and figures of the paper, and find the data packages.">
+<link rel="canonical" href="https://tipusultan199.github.io/BioGazeFormer/getting-started.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Get started · BioGazeFormer">
+<meta property="og:description" content="Install the BioGazeFormer code, reproduce the tables and figures of the paper, and find the data packages.">
+<meta property="og:url" content="https://tipusultan199.github.io/BioGazeFormer/getting-started.html">
+<meta name="theme-color" content="#0c1424">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' aria-hidden='true' focusable='false'%3E%3Crect x='1' y='1' width='30' height='30' rx='8' fill='%230c1424'/%3E%3Cpath d='M9.5 10.5 16 17M22.5 10.5 16 17M16 23.5V17' stroke='%23ffffff' stroke-opacity='.55' stroke-width='1.6' stroke-linecap='round'/%3E%3Ccircle cx='9.5' cy='10.5' r='3.3' fill='%23338ced'/%3E%3Ccircle cx='22.5' cy='10.5' r='3.3' fill='%23f47230'/%3E%3Ccircle cx='16' cy='23.5' r='3.3' fill='%230aac23'/%3E%3Ccircle cx='16' cy='17' r='2.3' fill='%23ffffff'/%3E%3C/svg%3E">
+<script>(function(){try{var t=localStorage.getItem("bgf-theme");if(t==="light"||t==="dark"){document.documentElement.setAttribute("data-theme",t);}}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body class="page-getting-started">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+<div class="container topbar-inner">
+<button class="icon-btn menu-btn" type="button" aria-label="Open the menu" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<a class="brand" href="index.html"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="8" fill="#0c1424"/><path d="M9.5 10.5 16 17M22.5 10.5 16 17M16 23.5V17" stroke="#ffffff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/><circle cx="9.5" cy="10.5" r="3.3" fill="#338ced"/><circle cx="22.5" cy="10.5" r="3.3" fill="#f47230"/><circle cx="16" cy="23.5" r="3.3" fill="#0aac23"/><circle cx="16" cy="17" r="2.3" fill="#ffffff"/></svg><span>BioGazeFormer</span></a>
+<nav class="topnav" aria-label="Main"><a href="getting-started.html" aria-current="page">Get started</a><a href="preprocessing.html">Preprocessing</a><a href="model.html">Model</a><a href="live-experiment.html">Live experiment</a><a href="robot-tasks.html">Robot tasks</a></nav>
+<div class="topbar-tools">
+<div class="search" role="search"><span class="search-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span><input class="search-input" type="text" placeholder="Search the docs" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><span class="search-key" aria-hidden="true">/</span><div class="search-results" role="listbox" aria-label="Search results"></div></div>
+<button class="icon-btn search-btn" type="button" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+<button class="icon-btn theme-btn" type="button" aria-label="Switch theme"><span class="sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span></button>
+<a class="icon-btn github-btn" href="https://github.com/Tipusultan199/BioGazeFormer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/></svg><span class="label">GitHub</span></a>
+</div>
+</div>
+</header>
+<div class="scrim"></div><div class="drawer" id="drawer"><div class="drawer-head"><a class="brand" href="index.html"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="8" fill="#0c1424"/><path d="M9.5 10.5 16 17M22.5 10.5 16 17M16 23.5V17" stroke="#ffffff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/><circle cx="9.5" cy="10.5" r="3.3" fill="#338ced"/><circle cx="22.5" cy="10.5" r="3.3" fill="#f47230"/><circle cx="16" cy="23.5" r="3.3" fill="#0aac23"/><circle cx="16" cy="17" r="2.3" fill="#ffffff"/></svg><span>BioGazeFormer</span></a><button class="icon-btn drawer-close" type="button" aria-label="Close the menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="sidebar"><nav aria-label="Documentation pages"><p class="sidebar-title">Documentation</p><ul><li><a href="index.html"><span class="n"></span>Home</a></li><li><a href="getting-started.html" aria-current="page"><span class="n"></span>Get started</a><ul class="toc"><li><a href="#requirements">Requirements</a></li><li><a href="#get-the-code">Get the code</a></li><li><a href="#repository-structure">Repository structure</a></li><li><a href="#reproduce-the-paper">Reproduce the paper</a></li><li><a href="#data">Data</a></li><li><a href="#live-experiment-hardware">Live-experiment hardware</a></li><li><a href="#license-and-citation">License and citation</a></li></ul></li><li><a href="preprocessing.html"><span class="n">01</span>Preprocessing</a></li><li><a href="model.html"><span class="n">02</span>Model</a></li><li><a href="live-experiment.html"><span class="n">03</span>Live experiment</a></li><li><a href="robot-tasks.html"><span class="n">04</span>Robot tasks</a></li></ul><div class="sidebar-links"><ul><li><a href="https://github.com/Tipusultan199/BioGazeFormer"><span class="n"></span>Repository on GitHub</a></li><li><a href="https://tipusultan199.github.io/projects/information-fusion.html"><span class="n"></span>Project page and video</a></li></ul></div></nav></div></div>
+<main id="main"><div class="container doc-layout"><aside class="sidebar"><nav aria-label="Documentation pages"><p class="sidebar-title">Documentation</p><ul><li><a href="index.html"><span class="n"></span>Home</a></li><li><a href="getting-started.html" aria-current="page"><span class="n"></span>Get started</a><ul class="toc"><li><a href="#requirements">Requirements</a></li><li><a href="#get-the-code">Get the code</a></li><li><a href="#repository-structure">Repository structure</a></li><li><a href="#reproduce-the-paper">Reproduce the paper</a></li><li><a href="#data">Data</a></li><li><a href="#live-experiment-hardware">Live-experiment hardware</a></li><li><a href="#license-and-citation">License and citation</a></li></ul></li><li><a href="preprocessing.html"><span class="n">01</span>Preprocessing</a></li><li><a href="model.html"><span class="n">02</span>Model</a></li><li><a href="live-experiment.html"><span class="n">03</span>Live experiment</a></li><li><a href="robot-tasks.html"><span class="n">04</span>Robot tasks</a></li></ul><div class="sidebar-links"><ul><li><a href="https://github.com/Tipusultan199/BioGazeFormer"><span class="n"></span>Repository on GitHub</a></li><li><a href="https://tipusultan199.github.io/projects/information-fusion.html"><span class="n"></span>Project page and video</a></li></ul></div></nav></aside><article class="doc"><div class="doc-head"><p class="eyebrow">Documentation</p><h1>Get started</h1></div><p class="lead">Install the code, reproduce the tables and figures of the paper, and find the data packages.</p>
+
+<h2 id="requirements">Requirements<a class="heading-anchor" href="#requirements" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>Part</th>
+  <th>Requirements</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Preprocessing and model</td>
+  <td>Python 3.10 or newer; model training uses a CUDA build of PyTorch</td>
+</tr>
+<tr>
+  <td>Live experiment</td>
+  <td>Windows 10 or 11 with Python 3.12, the three sensors and a Kinova Gen3 arm (<a href="live-experiment.html">Live experiment</a>)</td>
+</tr>
+<tr>
+  <td>Robot tasks</td>
+  <td>Python 3.8 or newer for the export tool; a Kinova Gen3, another robot or a simulator for a replay (<a href="robot-tasks.html">Robot tasks</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="get-the-code">Get the code<a class="heading-anchor" href="#get-the-code" aria-label="Link to this section">#</a></h2>
+<pre><code class="language-bash">git clone https://github.com/Tipusultan199/BioGazeFormer.git
+cd BioGazeFormer
+pip install -r 01_Preprocessing/requirements.txt -r 02_Model/requirements.txt
+</code></pre>
+<p>The live experiment runs in two environments of its own: <code>03_LiveExperiment/setup_env.ps1</code> builds the decoder
+environment and <code>03_LiveExperiment/setup_robot_env.ps1</code> the environment of the arm programs.</p>
+<h2 id="repository-structure">Repository structure<a class="heading-anchor" href="#repository-structure" aria-label="Link to this section">#</a></h2>
+<pre><code class="language-text">BioGazeFormer/
+├── 01_Preprocessing/    raw recordings → synchronized, labeled and filtered 2-s windows
+├── 02_Model/            models, training, evaluation, statistics, paper tables and figures
+├── 03_LiveExperiment/   real-time decoder, Kinova Gen3 control, protocol, session analysis
+├── 04_RobotTasks/       the arm's five tasks: joint trajectories, gripper commands, tool poses
+├── docs/                this website and the figures of the README
+├── CITATION.cff         citation metadata
+└── LICENSE
+</code></pre>
+<p>Each folder has its own README with the setup steps and a description of every script.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>Stage</th>
+  <th>Folder</th>
+  <th>Input</th>
+  <th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Preprocessing</td>
+  <td><a href="preprocessing.html"><code>01_Preprocessing</code></a></td>
+  <td>raw recordings, one CSV file per trial</td>
+  <td>2-s windows, 22 cross-validation folds, calibration and test splits</td>
+</tr>
+<tr>
+  <td>Modeling</td>
+  <td><a href="model.html"><code>02_Model</code></a></td>
+  <td>preprocessing outputs</td>
+  <td>predictions of every model under every sensor condition; statistics, tables and figures</td>
+</tr>
+<tr>
+  <td>Live experiment</td>
+  <td><a href="live-experiment.html"><code>03_LiveExperiment</code></a></td>
+  <td>live EEG, EMG and eye-tracking streams</td>
+  <td>session recordings; live decoding and robot tables</td>
+</tr>
+<tr>
+  <td>Robot tasks</td>
+  <td><a href="robot-tasks.html"><code>04_RobotTasks</code></a></td>
+  <td>recordings on the study's arm</td>
+  <td>the five task trajectories, with portable copies in radians</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="reproduce-the-paper">Reproduce the paper<a class="heading-anchor" href="#reproduce-the-paper" aria-label="Link to this section">#</a></h2>
+<h3 id="model-tables-and-figures">Model tables and figures<a class="heading-anchor" href="#model-tables-and-figures" aria-label="Link to this section">#</a></h3>
+<p>The model tables and figures come from the saved predictions of every trained model; the run takes about
+11 minutes on a CPU.</p>
+<ol>
+<li>Download <code>BioGazeFormer_Model_Output</code> and <code>BioGazeFormer_Preprocessing_Output</code> (<a href="#data">Data</a>). From the
+preprocessing outputs, the model code reads the window manifest
+<code>Phase5_Output/_dataset_v1/phase5_windows_v1/phase5_window_manifest.csv</code>.</li>
+<li>In <code>02_Model/config.py</code>, set <code>MODEL_OUTPUT_ROOT</code> and <code>PREPROCESSING_OUTPUT_ROOT</code> to the two folders.</li>
+<li>Run:</li>
+</ol>
+<pre><code class="language-bash">cd 02_Model
+python config.py            <span class="tok-c"># checks the inputs</span>
+python reproduce_paper.py
+</code></pre>
+<p><code>reproduce_paper.py</code> recomputes the statistics, the LaTeX rows of the model tables, the model figures and the
+eleven prespecified success criteria, and writes them to <code>MODEL_OUTPUT_ROOT/results</code>. The <a href="model.html#reproduce-the-tables-and-figures">Model</a>
+page lists the file behind each table and figure.</p>
+<h3 id="live-decoding-and-robot-tables">Live decoding and robot tables<a class="heading-anchor" href="#live-decoding-and-robot-tables" aria-label="Link to this section">#</a></h3>
+<p>After <code>setup_env.ps1</code> (<a href="live-experiment.html#installation">Live experiment</a>):</p>
+<pre><code class="language-powershell">cd 03_LiveExperiment\experiment
+..\.venv\Scripts\python.exe paper_tables.py `
+    --sessions &lt;BioGazeFormer_LiveData folder&gt; --out &lt;output folder&gt;
+</code></pre>
+<p>The script analyzes the eight recorded sessions and writes the live decoding table and the robot table for both
+parts (all three sensors; without EEG) as CSV, Markdown and LaTeX rows.</p>
+<h3 id="full-pipeline-from-the-raw-data">Full pipeline from the raw data<a class="heading-anchor" href="#full-pipeline-from-the-raw-data" aria-label="Link to this section">#</a></h3>
+<ol>
+<li><strong>Preprocessing.</strong> Set the two folders in <code>01_Preprocessing/config.py</code> and run the six notebooks in order, about
+three hours on a desktop computer (<a href="preprocessing.html">Preprocessing</a>).</li>
+<li><strong>Modeling.</strong> On a SLURM cluster with GPUs, set three lines in <code>02_Model/slurm/env.sh</code> and run
+<code>bash slurm/submit_all.sh</code> from <code>02_Model</code>. The jobs export the extra windows, train every model on the 22 folds,
+test the eight independent participants, measure the timing, run the adaptation and negative-control experiments,
+and write the tables and figures (<a href="model.html#run-the-whole-pipeline">Model</a>).</li>
+<li><strong>Live experiment.</strong> The devices, the robot tasks and the session protocol are on the
+<a href="live-experiment.html">Live experiment</a> page.</li>
+</ol>
+<h2 id="data">Data<a class="heading-anchor" href="#data" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+  <th>Package</th>
+  <th>Contents</th>
+  <th>Size</th>
+  <th>Used by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>BioGazeFormer_RawData</code></td>
+  <td>Raw recordings, one CSV file per trial: <code>Data/</code> (22 participants, 1,824 trials) and <code>Adaptation_Data/</code> (8 independent participants, 663 trials)</td>
+  <td>8.0 GB</td>
+  <td><code>01_Preprocessing</code></td>
+</tr>
+<tr>
+  <td><code class="wrap">BioGazeFormer_Preprocessing_Output</code></td>
+  <td>Outputs of the six preprocessing notebooks</td>
+  <td>16 GB</td>
+  <td><code>02_Model</code></td>
+</tr>
+<tr>
+  <td><code>BioGazeFormer_Model_Output</code></td>
+  <td>Extra windows, predictions of every trained model, results</td>
+  <td>7.2 GB</td>
+  <td><code>02_Model</code></td>
+</tr>
+<tr>
+  <td><code>BioGazeFormer_LiveData</code></td>
+  <td>Eight closed-loop sessions: four participants, each with all three sensors and without EEG</td>
+  <td>8.6 GB</td>
+  <td><code>03_LiveExperiment</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The de-identified data are available on request through the <a href="https://sluedu-my.sharepoint.com/shared?id=%2Fpersonal%2Fmadi%5Fbabaiasl%5Fslu%5Fedu%2FDocuments%2FMIRA%20study%20related%2FInformation%20Fusion%202026&amp;listurl=%2Fpersonal%2Fmadi%5Fbabaiasl%5Fslu%5Fedu%2FDocuments&amp;viewid=a9ef8df2%2D4713%2D4cc4%2D9d88%2D1914d4d1bf89">MIRA study data folder</a>, and a permanent
+public archive will accompany the published article. The protocol was approved by the Saint Louis University
+Institutional Review Board (Federalwide Assurance FWA00005304), and all participants gave written informed consent.</p>
+<h2 id="live-experiment-hardware">Live-experiment hardware<a class="heading-anchor" href="#live-experiment-hardware" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Kinova Gen3 robot arm (6-DOF) with a gripper</li>
+<li>Pupil Labs Neon eye tracker with the Neon Companion app</li>
+<li>Biosignalsplux EMG (4 channels) and a Neuroelectrics EEG headset (8 channels, streamed from NIC2 over Lab Streaming
+Layer), both recorded through iMotions</li>
+<li>Windows 10 or 11 PC; the decoder runs on the CPU</li>
+</ul>
+<h2 id="license-and-citation">License and citation<a class="heading-anchor" href="#license-and-citation" aria-label="Link to this section">#</a></h2>
+<p>The code is released under the <a href="https://github.com/Tipusultan199/BioGazeFormer/blob/main/LICENSE">MIT License</a>. If you use the code, the data or the
+robot tasks, please cite the paper (<a href="index.html#citation">BibTeX</a>).</p>
+<nav class="pager" aria-label="Previous and next page"><a class="next" href="preprocessing.html"><small>Next</small><strong>Preprocessing</strong></a></nav></article></div></main>
+<footer class="site-footer">
+<div class="container">
+<div class="footer-grid">
+<div><a class="brand" href="index.html"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="8" fill="#0c1424"/><path d="M9.5 10.5 16 17M22.5 10.5 16 17M16 23.5V17" stroke="#ffffff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/><circle cx="9.5" cy="10.5" r="3.3" fill="#338ced"/><circle cx="22.5" cy="10.5" r="3.3" fill="#f47230"/><circle cx="16" cy="23.5" r="3.3" fill="#0aac23"/><circle cx="16" cy="17" r="2.3" fill="#ffffff"/></svg><span>BioGazeFormer</span></a>
+<p>Reliability-supervised evidential fusion of EEG, EMG and eye tracking for human&ndash;robot interaction.
+MechaRithm Lab, Saint Louis University.</p></div>
+<div><h4>Documentation</h4><ul><li><a href="getting-started.html">Get started</a></li><li><a href="preprocessing.html">Preprocessing</a></li><li><a href="model.html">Model</a></li><li><a href="live-experiment.html">Live experiment</a></li><li><a href="robot-tasks.html">Robot tasks</a></li></ul></div>
+<div><h4>Project</h4><ul><li><a href="https://github.com/Tipusultan199/BioGazeFormer">Code on GitHub</a></li><li><a href="https://tipusultan199.github.io/projects/information-fusion.html">Project page and video</a></li>
+<li><a href="index.html#citation">Cite</a></li><li><a href="https://github.com/Tipusultan199/BioGazeFormer/blob/main/LICENSE">MIT License</a></li></ul></div>
+</div>
+<div class="footer-bottom"><span>&copy; 2026 the authors &middot; Code released under the MIT License</span>
+<span>Contact: Tipu Sultan (<a href="mailto:tipu.sultan@slu.edu">tipu.sultan@slu.edu</a>) and Madi Babaiasl
+(<a href="mailto:madi.babaiasl@slu.edu">madi.babaiasl@slu.edu</a>)</span></div>
+</div>
+</footer>
+<script src="assets/search-index.js"></script>
+<script src="assets/site.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,6 @@
+task,robot_action,built_by,recorded,samples,median_step_ms,recording_s,motion_start_s,motion_end_s,gripper_commands,full_stops,planned_wait_s,tool_pose
+Clock,"reaches the tabletop clock, closes the gripper on it, opens it and returns",hand guiding,2026-10-19T11:07:11,1098,25.0,27.45,5.45,24.75,2,0,0.0,yes
+Bottle,"grasps the dropped bottle below the base level, lifts it and releases it 0.57 m away",gamepad,2026-10-19T11:36:09,1789,25.0,44.73,3.18,40.18,2,0,0.0,yes
+Fan,"presses the fan's button twice (on, a 3 s wait, off) with a closed gripper",gamepad,2026-10-19T12:23:25,1327,25.0,33.18,3.9,29.48,1,4,3.0,yes
+Plant,"picks up the plant pot, carries it 0.26 m sideways at the same height and places it",gamepad,2026-10-19T12:48:56,1464,25.0,36.6,4.08,31.55,2,0,0.0,yes
+Wave,waves toward the objects through eight key poses,joint key poses,2026-10-16T14:41:19,1338,24.9,33.35,0.45,32.92,0,8,0.0,no

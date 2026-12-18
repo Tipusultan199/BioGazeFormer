@@ -7,15 +7,18 @@ Tipu Sultan<sup>1</sup>, Param Sangani<sup>2</sup>, Guangping Liu<sup>1</sup>, H
 <sup>1</sup> Aerospace and Mechanical Engineering Department, Saint Louis University, St. Louis, MO, USA<br>
 <sup>2</sup> Computer Science Department, Saint Louis University, St. Louis, MO, USA
 
+[![Documentation](https://img.shields.io/badge/Documentation-website-0b7a5c)](https://tipusultan199.github.io/BioGazeFormer/)
 [![Project page](https://img.shields.io/badge/Project_page-video_and_results-1f6feb)](https://tipusultan199.github.io/projects/information-fusion.html)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab)](#installation)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.x-ee4c2c)](#installation)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2ea44f)](LICENSE)
 
 This repository contains the code behind the experiments and results of the paper: preprocessing of the EEG, EMG
-and eye-tracking recordings, the BioGazeFormer model with all comparison models and analyses, and the closed-loop
-experiment in which a Kinova Gen3 robot arm responds to the decoder in real time. The
-[project page](https://tipusultan199.github.io/projects/information-fusion.html) shows a video of the live study.
+and eye-tracking recordings, the BioGazeFormer model with all comparison models and analyses, the closed-loop
+experiment in which a Kinova Gen3 robot arm responds to the decoder in real time, and the arm's five task
+trajectories. The [documentation website](https://tipusultan199.github.io/BioGazeFormer/) walks through every part,
+and the [project page](https://tipusultan199.github.io/projects/information-fusion.html) shows a video of the live
+study.
 
 ## Overview
 
@@ -55,7 +58,8 @@ BioGazeFormer/
 ├── 01_Preprocessing/     raw recordings → synchronized, labeled and filtered 2-s windows (Phase 1A–5)
 ├── 02_Model/             models, training, evaluation, statistics, tables and figures of the paper
 ├── 03_LiveExperiment/    real-time decoder with trained weights, Kinova Gen3 control, protocol, session analysis
-├── docs/figures/         figures shown on this page
+├── 04_RobotTasks/        the arm's five tasks: joint trajectories, gripper commands and tool poses (JSON, CSV)
+├── docs/                 documentation website (GitHub Pages) and the figures shown on this page
 ├── CITATION.cff          citation metadata
 └── LICENSE
 ```
@@ -75,6 +79,7 @@ filtering, and the crossed evaluation of steady and changing intent on clean and
 | Preprocessing | [`01_Preprocessing`](01_Preprocessing) | raw recordings, one CSV file per trial | 2-s windows, 22 cross-validation folds, calibration and test splits |
 | Modeling | [`02_Model`](02_Model) | preprocessing outputs | predictions of every model under every sensor condition; statistics, tables and figures |
 | Live experiment | [`03_LiveExperiment`](03_LiveExperiment) | live EEG, EMG and eye-tracking streams | session recordings; live decoding and robot tables |
+| Robot tasks | [`04_RobotTasks`](04_RobotTasks) | recordings on the study's arm | the five task trajectories, with portable copies in radians |
 
 ## Installation
 
@@ -144,6 +149,18 @@ The de-identified data are available on request through the
 and a permanent public archive will accompany the published article. The protocol was approved by the Saint Louis
 University Institutional Review Board (Federalwide Assurance FWA00005304), and all participants gave written informed
 consent.
+
+## Robot tasks
+
+[`04_RobotTasks`](04_RobotTasks) holds the five trajectories that the Kinova Gen3 arm replayed in the closed-loop
+study (Clock, Bottle, Fan, Plant and Wave), each with its gripper commands: the study files for a Kinova Gen3, and
+portable copies in radians with tool poses for other robots and simulators. The
+[robot tasks page](https://tipusultan199.github.io/BioGazeFormer/robot-tasks.html) shows each task in an interactive
+viewer.
+
+<p align="center">
+  <img src="04_RobotTasks/figures/robot_tasks.png" width="92%" alt="Joint angles and gripper commands of the five robot tasks">
+</p>
 
 ## Live-experiment hardware
 

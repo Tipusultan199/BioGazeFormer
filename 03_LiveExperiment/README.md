@@ -30,7 +30,7 @@ experiment/                       all programs; run them from this folder
   robot_teach.py                    record, replay and test the arm's tasks; set and go to Home
   robot_import.py                   build a task from key poses (ROS 2 Kortex joint YAML files)
   kinova_arm.py                     the arm: connection, trajectory checks, replay
-  robot_tasks/                      the five recorded tasks and the Home pose of the study
+  robot_tasks/                      the five recorded tasks and the Home pose of the study (../04_RobotTasks)
   robot_edit/                       tools that refine a recorded task with the arm's own kinematics
   realtime_*.py, v4_decoder.py, decision.py, run_preprocessing.py, policies.py, robot.py,
   neon_recording.py, run_experiment.py
@@ -110,6 +110,9 @@ and `x` discards. Each task is saved as `robot_tasks/<Task>.json` (and `.csv`); 
   makes a clean double press.
 
 Bottle and Plant move their object: place it back on its spot before each replay and each trial.
+
+[`04_RobotTasks`](../04_RobotTasks) documents the five tasks of the study: what each task does, the file formats,
+and portable copies in radians with tool poses for other robots and simulators.
 
 ## Part 2: running the experiment
 
